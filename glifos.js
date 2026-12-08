@@ -15,15 +15,19 @@
     // linha central com cantos arredondados (raio em unidades reais)
     function arredonda(pts, r, fechado){
       const n = pts.length, out = [];
+      const raio = j => (!fechado && (j === 0 || j === n - 1)) ? 0 : (Array.isArray(r) ? (r[fechado ? j : j - 1] || 0) : r);
       for (let i = 0; i < n; i++){
-        const p = pts[i], ri = Array.isArray(r) ? (r[fechado ? i : i - 1] || 0) : r;
-        const ponta = !fechado && (i === 0 || i === n - 1);
+        let ri = raio(i);
+        const p = pts[i], ponta = !fechado && (i === 0 || i === n - 1);
         if (ponta || !ri){ out.push(p); continue; }
-        const a0 = pts[(i - 1 + n) % n], b0 = pts[(i + 1) % n];
+        const ia = (i - 1 + n) % n, ib = (i + 1) % n, a0 = pts[ia], b0 = pts[ib];
         const d1 = norm(p[0] - a0[0], p[1] - a0[1]), d2 = norm(b0[0] - p[0], b0[1] - p[1]);
         const th = Math.acos(Math.max(-1, Math.min(1, d1[0] * d2[0] + d1[1] * d2[1])));
         if (th < 1e-3){ out.push(p); continue; }
-        const t = ri * Math.tan(th / 2), cr = d1[0] * d2[1] - d1[1] * d2[0], sg = cr > 0 ? 1 : -1;
+        // o arco nunca passa do segmento (metade dele, se o vizinho também é canto arredondado) — evita laços em qualquer peso
+        const l1 = Math.hypot(p[0] - a0[0], p[1] - a0[1]) * (raio(ia) ? .5 : .98), l2 = Math.hypot(b0[0] - p[0], b0[1] - p[1]) * (raio(ib) ? .5 : .98);
+        let t = ri * Math.tan(th / 2); const tm = Math.min(l1, l2); if (t > tm){ t = tm; ri = t / Math.tan(th / 2); }
+        const cr = d1[0] * d2[1] - d1[1] * d2[0], sg = cr > 0 ? 1 : -1;
         const a = [p[0] - d1[0] * t, p[1] - d1[1] * t], b = [p[0] + d2[0] * t, p[1] + d2[1] * t];
         const c = [a[0] - d1[1] * ri * sg, a[1] + d1[0] * ri * sg];
         const angA = Math.atan2(a[1] - c[1], a[0] - c[0]); let dA = Math.atan2(b[1] - c[1], b[0] - c[0]) - angA;
@@ -91,7 +95,7 @@
     'G': (f) => ({w:690, lsb:45, rsb:60, p:f.traco([[690, TOP - f.hh], [f.hv, TOP - f.hh], [f.hv, f.hh], [690 - f.hv, f.hh], [690 - f.hv, 330], [430, 330]], {r:[RO, RO, RO, 0]})}),
     'H': (f) => ({w:640, lsb:70, rsb:70, p:[...f.haste(f.hv, 0, TOP), ...f.haste(640 - f.hv, 0, TOP), ...f.barra(f.hv, 640 - f.hv, 355)]}),
     'I': (f) => ({w:2 * f.hv, lsb:70, rsb:70, p:f.haste(f.hv, 0, TOP)}),
-    'J': (f) => ({w:600, lsb:35, rsb:70, p:f.traco([[600 - f.hv, TOP], [600 - f.hv, f.hh], [f.hv, f.hh], [f.hv, 250]], {r:[RO, RO]})}),
+    'J': (f) => ({w:600, lsb:35, rsb:70, p:f.traco([[600 - f.hv, TOP], [600 - f.hv, f.hh], [f.hv, f.hh], [f.hv, 300]], {r:[RO, RO]})}),
     'K': (f) => ({w:650, lsb:70, rsb:10, p:[...f.haste(f.hv, 0, TOP), ...f.traco([[f.hv, 280], [650 - f.hd(1.29), TOP]], {b:'h'}), ...f.traco([[300, 430], [650 - f.hd(.73), 0]], {b:'h'})]}),
     'L': (f) => ({w:560, lsb:70, rsb:20, p:[...f.haste(f.hv, 0, TOP), ...f.barra(0, 560, f.hh, {r:1, lado:'baixo'})]}),
     'M': (f) => { const w = 800, c = w / 2, h = f.hd(.75); return {w, lsb:70, rsb:70, p:[...f.haste(f.hv, 0, TOP), ...f.haste(w - f.hv, 0, TOP), ...f.traco([[h, TOP], [c, 240], [w - h, TOP]], {r:0, a:'h', b:'h'})]}; },
@@ -184,32 +188,35 @@
   const COMP = {'Á':['A', 'agudo'], 'À':['A', 'grave'], 'Â':['A', 'circ'], 'Ã':['A', 'til'], 'É':['E', 'agudo'], 'Ê':['E', 'circ'], 'Í':['I', 'agudo'], 'Ó':['O', 'agudo'], 'Ô':['O', 'circ'], 'Õ':['O', 'til'], 'Ú':['U', 'agudo'], 'Ç':['C', 'ced'],
     'á':['a', 'agudo'], 'à':['a', 'grave'], 'â':['a', 'circ'], 'ã':['a', 'til'], 'é':['e', 'agudo'], 'ê':['e', 'circ'], 'í':['ı', 'agudo'], 'ó':['o', 'agudo'], 'ô':['o', 'circ'], 'õ':['o', 'til'], 'ú':['u', 'agudo'], 'ç':['c', 'ced']};
 
-  function glifo(ch, P = 1, corte = 'T'){
-    const f = ferramentas(P, corte);
+  // itálico: inclinação de 10° sobre a linha de base, aplicada a todos os pontos (vale para qualquer peso)
+  const INCL = Math.tan(10 * Math.PI / 180);
+  function inclina(g){ return Object.assign({}, g, {p:g.p.map(pt => pt.map(c => c.map(([x, y]) => [x + y * INCL, y])))}); }
+  function glifo(ch, P = 1, corte = 'T', ital = false){
+    const f = ferramentas(P, corte); let g = null;
     if (COMP[ch]){
-      const [b, a] = COMP[ch], g = DEF[b](f), x = (b === 'I' || b === 'ı') ? f.hv : ((b === 'C' || b === 'c') ? g.w * .55 : g.w / 2), dy = b === b.toLowerCase() && b !== b.toUpperCase() || b === 'ı' ? XH - TOP : 0;
-      return Object.assign({}, g, {p:[...g.p, ...ACENTO[a](f, x, dy)]});
-    }
-    return DEF[ch] ? DEF[ch](f) : null;
+      const [b, a] = COMP[ch], g0 = DEF[b](f), x = (b === 'I' || b === 'ı') ? f.hv : ((b === 'C' || b === 'c') ? g0.w * .55 : g0.w / 2), dy = b === b.toLowerCase() && b !== b.toUpperCase() || b === 'ı' ? XH - TOP : 0;
+      g = Object.assign({}, g0, {p:[...g0.p, ...ACENTO[a](f, x, dy)]});
+    } else if (DEF[ch]) g = DEF[ch](f);
+    return g && ital ? inclina(g) : g;
   }
   // anéis (2 contornos) vazam o miolo; traços que se cruzam (6, 9) ficam cheios
   const regra = pt => pt.length > 1 ? 'evenodd' : 'nonzero';
   const d = partes =>partes.map(c => 'M' + c.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z').join('');
   // texto → lista de glifos posicionados
-  function compor(texto, P = 1, corte = 'T', track = 0){
+  function compor(texto, P = 1, corte = 'T', track = 0, ital = false){
     let x = 0; const itens = [], faltam = new Set();
     for (const ch of texto){
-      const g = glifo(ch, P, corte); if (!g){ faltam.add(ch); x += 230 + track; continue; }
+      const g = glifo(ch, P, corte, ital); if (!g){ faltam.add(ch); x += 230 + track; continue; }
       const ox = x + g.lsb; itens.push({ch, x:ox, g}); x = ox + g.w + g.rsb + track;
     }
     return {itens, largura:x - track, faltam:[...faltam]};
   }
   function svg(texto, o = {}){
-    const {itens, largura} = compor(texto, o.P || 1, o.corte || 'T', o.track || 0), cor = o.cor || 'currentColor', y0 = o.acentos ? 960 : 760, y1 = o.desce ? 250 : 60;
-    return `<svg viewBox="-20 ${-y0} ${largura + 40} ${y0 + y1}" role="img" aria-label="${texto.replace(/[<>&"]/g, '')}"><g transform="scale(1,-1)" fill="${cor}">${itens.map(it => it.g.p.map(pt => `<path fill-rule="${regra(pt)}"transform="translate(${it.x.toFixed(1)},0)" d="${d(pt)}"/>`).join('')).join('')}</g></svg>`;
+    const {itens, largura} = compor(texto, o.P || 1, o.corte || 'T', o.track || 0, !!o.ital), cor = o.cor || 'currentColor', y0 = o.acentos ? 960 : 760, y1 = o.desce ? 250 : 60;
+    return `<svg viewBox="${o.ital ? -50 : -20} ${-y0} ${largura + (o.ital ? 210 : 40)} ${y0 + y1}" role="img" aria-label="${texto.replace(/[<>&"]/g, '')}"><g transform="scale(1,-1)" fill="${cor}">${itens.map(it => it.g.p.map(pt => `<path fill-rule="${regra(pt)}"transform="translate(${it.x.toFixed(1)},0)" d="${d(pt)}"/>`).join('')).join('')}</g></svg>`;
   }
   const MAIUSCULAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÀÂÃÉÊÍÓÔÕÚÇ', MINUSCULAS = 'abcdefghijklmnopqrstuvwxyzáàâãéêíóôõúç', SINAIS = '0123456789.,:;!?-+/%()"\'';
-  // família: Light, Regular (= peso da logo), Medium e Bold
-  const PESOS = [['Light', .72], ['Regular', 1], ['Medium', 1.16], ['Bold', 1.36]];
+  // família: Extra Light (traço fino), Light, Regular (= peso da logo), Medium e Bold — cada um com itálico
+  const PESOS = [['Extra Light', .34], ['Light', .72], ['Regular', 1], ['Medium', 1.16], ['Bold', 1.36]];
   window.FonteTutory = {glifo, compor, svg, d, regra, CAP, PESOS, MAIUSCULAS, MINUSCULAS, SINAIS, CARACTERES:MAIUSCULAS + MINUSCULAS + SINAIS};
 })();

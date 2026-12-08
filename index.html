@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Fonte Tutory · prova de desenho v2</title>
+<title>Fonte Tutory · prova de desenho v3</title>
 <meta name="claude:search" content="Prova de desenho de uma fonte própria criada a partir das letras de um logotipo largo, de cantos quadrados arredondados e barra do T cortada. Mostra a comparação com a logo, todas as maiúsculas, números, acentos e pontuação, palavras da marca, e deixa aprovar ou pedir ajuste letra por letra. Parece uma folha de prova de fundição tipográfica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,8 +62,8 @@ textarea{width:100%;min-height:110px;font:14px/1.5 Manrope,sans-serif;background
 </style></head><body>
 
 <section class="band">
-  <h1>Fonte Tutory · prova de desenho v2</h1>
-  <p class="sub" style="max-width:70ch">Desenhada do zero a partir das medidas das letras da logo: mesma espessura de traço, mesmos cantos arredondados, mesmo corte na barra do T, mesmas inclinações do R e do Y. Nesta versão: Z e 7 refeitos com cantos retos, til de linhas retas, acentos centrados, minúsculas e família em quatro pesos. Ainda não é arquivo de fonte: aprove ou marque "ajustar" em cada letra e me mande o resumo no fim da página.</p>
+  <h1>Fonte Tutory · prova de desenho v3</h1>
+  <p class="sub" style="max-width:70ch">Desenhada do zero a partir das medidas das letras da logo: mesma espessura de traço, mesmos cantos arredondados, mesmo corte na barra do T, mesmas inclinações do R e do Y. Nesta versão: peso Extra Light (traço fino), itálico em todos os pesos e o J corrigido nos pesos fortes. Ainda não é arquivo de fonte: aprove ou marque "ajustar" em cada letra e me mande o resumo no fim da página.</p>
   <div class="mesa">
     <canvas id="marca" width="2400" height="330" aria-label="Logo original e, ao lado, o símbolo com TUTORY na fonte nova"></canvas>
     <canvas id="decal" width="2400" height="420" style="margin-top:18px" aria-label="Letras da logo em cinza e a fonte nova em azul por cima"></canvas>
@@ -73,6 +73,7 @@ textarea{width:100%;min-height:110px;font:14px/1.5 Manrope,sans-serif;background
 
 <div class="ctrl"><div class="band">
   <div class="seg" id="peso" role="group" aria-label="Peso"></div>
+  <div class="seg" id="ital" role="group" aria-label="Estilo"><button type="button" data-v="0" aria-pressed="true">Normal</button><button type="button" data-v="1" aria-pressed="false">Itálico</button></div>
   <div class="seg" id="corte" role="group" aria-label="Corte nas pontas das barras"><button type="button" data-v="T" aria-pressed="true">Corte só no T (como a logo)</button><button type="button" data-v="todas" aria-pressed="false">Corte em todas as barras</button></div>
   <div class="seg" id="esp" role="group" aria-label="Espaçamento"><button type="button" data-v="0" aria-pressed="true">Espaço normal</button><button type="button" data-v="55" aria-pressed="false">Espaço da logo</button></div>
   <div class="seg" id="fundo" role="group" aria-label="Fundo"><button type="button" data-v="escuro" aria-pressed="true">Escuro</button><button type="button" data-v="claro" aria-pressed="false">Claro</button></div>
@@ -87,13 +88,13 @@ textarea{width:100%;min-height:110px;font:14px/1.5 Manrope,sans-serif;background
 
 <section class="band">
   <h2>Família</h2>
-  <p class="sub">Os quatro pesos, um embaixo do outro. O Regular tem a espessura exata da logo.</p>
+  <p class="sub">Os cinco pesos, cada um em normal e itálico. O Regular tem a espessura exata da logo.</p>
   <div class="palavras" id="familia"></div>
 </section>
 
 <section class="band">
   <h2>Todas as letras</h2>
-  <p class="sub">Maiúsculas, minúsculas, números, acentos do português e pontuação, no peso escolhido na barra de cima. Clique no botão de cada letra: Aprovar → Ajustar → volta a pendente. Fica salvo neste navegador.</p>
+  <p class="sub">Maiúsculas, minúsculas, números, acentos do português e pontuação, no peso e estilo escolhidos na barra de cima. Clique no botão de cada letra: Aprovar → Ajustar → volta a pendente. Fica salvo neste navegador.</p>
   <div id="grade"></div>
   <div class="resumo"><span id="cont" class="sub"></span><button class="btn cheio" id="copiar">Copiar resumo para me enviar</button><button class="btn" id="limpar">Limpar marcações</button></div>
   <textarea id="txt-resumo" readonly hidden aria-label="Resumo das marcações"></textarea>
@@ -108,7 +109,7 @@ textarea{width:100%;min-height:110px;font:14px/1.5 Manrope,sans-serif;background
     <li><b>Barra do T</b>Pontas cortadas em diagonal, cerca de 19° (12 px em 34). A opção "em todas as barras" leva o mesmo corte para E, F, L, Z, 1, 7 e hífen.</li>
     <li><b>Diagonais</b>Perna do R com inclinação 0,49; braços do Y com 0,69; pontas sempre cortadas na horizontal (retas na linha de base e no topo).</li>
     <li><b>Minúsculas</b>Altura de x 540 (77% da maiúscula), ascendentes 740, descendentes até -200. Mesmos traços; arcos com raio 150; encontros de haste e barra em canto vivo.</li>
-    <li><b>Família</b>Light 0,72 · Regular 1 · Medium 1,16 · Bold 1,36 da espessura da logo. Nos pesos fortes o traço horizontal engrossa menos, para as minúsculas não fecharem.</li>
+    <li><b>Família</b>Extra Light 0,34 · Light 0,72 · Regular 1 · Medium 1,16 · Bold 1,36 da espessura da logo, cada um com itálico inclinado 10°. Nos pesos fortes o traço horizontal engrossa menos, para as minúsculas não fecharem.</li>
     <li><b>Larguras</b>T 648, U 638, O 723, R 661, Y 730, como na logo. As outras seguem a mesma família de larguras.</li>
   </ul>
 </section>
@@ -124,23 +125,23 @@ textarea{width:100%;min-height:110px;font:14px/1.5 Manrope,sans-serif;background
 <script src="glifos.js"></script>
 <script>
 {
-const FT = window.FonteTutory, $ = id => document.getElementById(id), CHAVE = 'fonte-tutory-prova-v2';
-let P = 1, corte = 'T', track = 0;
+const FT = window.FonteTutory, $ = id => document.getElementById(id), CHAVE = 'fonte-tutory-prova-v3';
+let P = 1, corte = 'T', track = 0, ital = false;
 let marcas = {}; try { marcas = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch(e){}
 const FRASES = ['TUTORY', 'TUTORY HUB', 'TutoryCast', 'Método OBA', 'Flashcards', '25.000+', '98%', 'CLIQUE NO LINK DA BIO', 'Clique no link da bio', '0123456789'];
 const nomePeso = p => (FT.PESOS.find(x => x[1] === p) || [p.toFixed(2)])[0];
 $('peso').innerHTML = FT.PESOS.map(([n, v]) => `<button type="button" data-v="${v}" aria-pressed="${v === 1}">${n}${v === 1 ? ' (logo)' : ''}</button>`).join('');
 function familia(){
-  $('familia').innerHTML = FT.PESOS.map(([n, v]) => `<div>${FT.svg('Tutory Hub · Ensinar é humano', {P:v, corte, track, acentos:true, desce:true})}<small>${n}</small></div>`).join('');
+  $('familia').innerHTML = FT.PESOS.map(([n, v]) => [false, true].map(it => `<div>${FT.svg('Tutory Hub · Ensinar é humano', {P:v, corte, track, ital:it, acentos:true, desce:true})}<small>${n}${it ? ' Itálico' : ''}</small></div>`).join('')).join('');
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function palavras(){
   const lista = [$('livre').value || ' ', ...FRASES];
-  $('palavras').innerHTML = lista.map((t, i) => { const c = FT.compor(t, P, corte, track); return `<div>${FT.svg(t, {P, corte, track, acentos:true, desce:true})}${i === 0 && c.faltam.length ? `<small>Ainda sem desenho: ${esc(c.faltam.join(' '))}</small>` : ''}</div>`; }).join('');
+  $('palavras').innerHTML = lista.map((t, i) => { const c = FT.compor(t, P, corte, track); return `<div>${FT.svg(t, {P, corte, track, ital, acentos:true, desce:true})}${i === 0 && c.faltam.length ? `<small>Ainda sem desenho: ${esc(c.faltam.join(' '))}</small>` : ''}</div>`; }).join('');
 }
 function grade(){
-  const cel = ch => { const e = marcas[ch] || ''; return `<div class="cel" data-ch="${esc(ch)}" data-e="${e}">${FT.svg(ch, {P, corte, acentos:true, desce:true})}<div class="rot"><span>${ch === ' ' ? 'espaço' : esc(ch)}</span><button type="button">${e === 'ok' ? 'Aprovada' : e === 'aj' ? 'Ajustar' : 'Aprovar'}</button></div></div>`; };
+  const cel = ch => { const e = marcas[ch] || ''; return `<div class="cel" data-ch="${esc(ch)}" data-e="${e}">${FT.svg(ch, {P, corte, ital, acentos:true, desce:true})}<div class="rot"><span>${ch === ' ' ? 'espaço' : esc(ch)}</span><button type="button">${e === 'ok' ? 'Aprovada' : e === 'aj' ? 'Ajustar' : 'Aprovar'}</button></div></div>`; };
   $('grade').innerHTML = [['Maiúsculas', FT.MAIUSCULAS], ['Minúsculas', FT.MINUSCULAS], ['Números e sinais', FT.SINAIS]].map(([t, s]) => `<h3 class="grupo">${t}</h3><div class="grade">${[...s].map(cel).join('')}</div>`).join('');
   contar();
 }
@@ -156,7 +157,7 @@ $('grade').addEventListener('click', e => {
 });
 $('copiar').addEventListener('click', async () => {
   const t = [...FT.CARACTERES], ok = t.filter(c => marcas[c] === 'ok'), aj = t.filter(c => marcas[c] === 'aj'), pend = t.filter(c => !marcas[c]);
-  const txt = `Fonte Tutory · prova v2\nPeso: ${nomePeso(P)} (${P.toFixed(2)}) · Corte: ${corte === 'T' ? 'só no T' : 'em todas as barras'} · Espaço: ${track ? 'da logo' : 'normal'}\nAprovadas (${ok.length}): ${ok.join(' ')}\nAjustar (${aj.length}): ${aj.join(' ')}\nPendentes (${pend.length}): ${pend.join(' ')}\nO que mudar nas marcadas para ajustar: `;
+  const txt = `Fonte Tutory · prova v3\nPeso: ${nomePeso(P)}${ital ? ' Itálico' : ''} (${P.toFixed(2)}) · Corte: ${corte === 'T' ? 'só no T' : 'em todas as barras'} · Espaço: ${track ? 'da logo' : 'normal'}\nAprovadas (${ok.length}): ${ok.join(' ')}\nAjustar (${aj.length}): ${aj.join(' ')}\nPendentes (${pend.length}): ${pend.join(' ')}\nO que mudar nas marcadas para ajustar: `;
   const ta = $('txt-resumo'); ta.hidden = false; ta.value = txt;
   try { await navigator.clipboard.writeText(txt); $('copiar').textContent = 'Resumo copiado'; } catch(e){ ta.focus(); ta.select(); $('copiar').textContent = 'Copie o texto abaixo'; }
 });
@@ -194,10 +195,12 @@ function comparar(){
   const media = notas.reduce((s, n) => s + n[1], 0) / notas.length;
   $('notas').innerHTML = 'Quanto o desenho coincide com a logo (peso Regular, corte só no T): ' + notas.map(n => `<span>${n[0]} <b>${Math.round(n[1] * 100)}%</b></span>`).join('') + ` <span>média <b>${Math.round(media * 100)}%</b></span>` + (P !== 1 ? ' · <span>com outro peso a diferença é esperada</span>' : '');
 }
-{ const q = new URLSearchParams(location.search).get('peso'), a = FT.PESOS.find(x => x[0].toLowerCase() === (q || '').toLowerCase()); if (a){ P = a[1]; $('peso').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === P)); } }
+{ const u = new URLSearchParams(location.search), sim = s => (s || '').toLowerCase().replace(/[^a-z]/g, ''), a = FT.PESOS.find(x => sim(x[0]) === sim(u.get('peso')));
+  if (a){ P = a[1]; $('peso').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === P)); }
+  if (u.has('italico')){ ital = true; $('ital').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === '1')); } }
 function tudo(){ palavras(); familia(); grade(); comparar(); }
 function seg(id, fn){ $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); }); }
-seg('peso', v => { P = +v; palavras(); grade(); comparar(); }); seg('corte', v => { corte = v; tudo(); }); seg('esp', v => { track = +v; palavras(); familia(); }); seg('fundo', v => { document.body.classList.toggle('claro', v === 'claro'); });
+seg('peso', v => { P = +v; palavras(); grade(); comparar(); }); seg('ital', v => { ital = v === '1'; palavras(); grade(); }); seg('corte', v => { corte = v; tudo(); }); seg('esp', v => { track = +v; palavras(); familia(); }); seg('fundo', v => { document.body.classList.toggle('claro', v === 'claro'); });
 $('livre').addEventListener('input', palavras);
 const img = new Image(); img.onload = () => { LOGO = img; comparar(); }; img.src = 'logo-completa.png';
 tudo();
