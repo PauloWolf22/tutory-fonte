@@ -38,6 +38,7 @@ select{appearance:auto}
 .seg button:disabled{opacity:.35;cursor:default}
 .seg.alto button{min-height:54px;line-height:1.2}
 input[type=range]{width:100%;accent-color:var(--tinta)}
+#cx-texto{width:100%;box-sizing:border-box;background:var(--campo);color:inherit;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.4;resize:vertical}
 .rot{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
 .rot b{color:var(--ink);font-weight:600}
 .btn{border:1px solid var(--linha);background:var(--campo);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:14px}
@@ -98,6 +99,18 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     <p class="nota" id="mx-dica">Ligue e clique em qualquer item da peça: foto, caixa, texto, etiqueta, logo ou botão. Arraste para mover; o quadrado no canto aumenta ou diminui; “Remover este item” (ou a tecla Delete) tira da peça.</p>
     <div id="sel" class="grupo" hidden>
       <div class="rot"><span>Selecionado</span><b id="sel-nome"></b></div>
+      <div id="sel-txt" class="grupo" hidden>
+        <div class="rot"><label for="cx-fs">Tamanho desta frase</label><b id="cx-fs-rot">100%</b></div>
+        <input type="range" id="cx-fs" min="50" max="200" step="1" value="100">
+        <label class="rot" for="cx-texto"><span>Texto</span></label>
+        <textarea id="cx-texto" rows="3"></textarea>
+        <p class="nota">Palavras entre *asteriscos* ficam em destaque (Bold). Enter quebra a linha.</p>
+        <button class="btn" id="cx-texto0">Voltar o texto original</button>
+      </div>
+      <div id="sel-sombra" class="grupo" hidden>
+        <div class="rot"><label for="cx-sombra">Sombra</label><b id="cx-sombra-rot">0</b></div>
+        <input type="range" id="cx-sombra" min="0" max="100" step="1" value="0">
+      </div>
       <div class="seg" style="--n:2" id="arrasto" role="group" aria-label="O que o arraste move">
         <button type="button" data-v="caixa">Arrastar move a caixa</button><button type="button" data-v="foto">Arrastar move a foto dentro</button>
       </div>
@@ -312,7 +325,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   }
   /* ---------- fotos e caixas: selecionar, mover, aumentar e dar zoom na foto ---------- */
   var MX = {on:false, modo:'caixa', sel:null, reg:[], arr:null};
-  var PROPS = ['width', 'height', 'maxWidth', 'maxHeight', 'minWidth', 'minHeight', 'flex', 'translate', 'display', 'zIndex', 'position', 'visibility'];
+  var PROPS = ['width', 'height', 'maxWidth', 'maxHeight', 'minWidth', 'minHeight', 'flex', 'translate', 'display', 'zIndex', 'position', 'visibility', 'fontSize', 'boxShadow'];
   function ehCaixa(el){
     if (el.closest('.aj-clone,.aj-veu')) return false;
     if (/^(IMG|SVG|svg|VIDEO|CANVAS|PICTURE)$/.test(el.tagName) || el.matches(TXT)) return true;
@@ -351,6 +364,8 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     if (s.dx || s.dy) e.style.translate = s.dx + 'px ' + s.dy + 'px';
     if (s.zi != null){ if (getComputedStyle(e).position === 'static') e.style.position = 'relative'; e.style.zIndex = s.zi; }
     if (s.rm) e.style.visibility = 'hidden';
+    if (s.fs && s.fs !== 1){ var fb = parseFloat(getComputedStyle(e).fontSize); if (fb) e.style.fontSize = (fb * s.fs) + 'px'; }
+    if (s.sh){ var q = s.sh / 100; e.style.boxShadow = '0 ' + Math.round(8 + 46 * q) + 'px ' + Math.round(18 + 100 * q) + 'px rgba(4,10,30,' + (.12 + .5 * q).toFixed(2) + ')'; }
     if (s.img && s.img !== e){ s.img.style.scale = s.z !== 1 ? s.z : s.io.scale; s.img.style.translate = (s.px || s.py) ? s.px + 'px ' + s.py + 'px' : s.io.translate; }
     else if (s.img){ e.style.scale = s.z !== 1 ? s.z : s.io.scale; }
   }
@@ -370,7 +385,33 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   }
   function info(){
     var s = MX.sel; if (!s) return null;
-    return {nome:s.img ? (s.img === s.el ? 'Foto' : 'Caixa com foto') : (s.el.matches(TXT) ? 'Texto' : 'Caixa'), foto:!!(s.img && s.img !== s.el), tam:s.k, zoom:s.z};
+    var txt = !s.img && (s.el.innerText || '').trim() !== '';
+    return {nome:s.img ? (s.img === s.el ? 'Foto' : 'Caixa com foto') : (s.el.matches(TXT) ? 'Texto' : s.el.classList.contains('cta') ? 'Botão (CTA)' : txt ? 'Etiqueta / texto' : 'Caixa'), foto:!!(s.img && s.img !== s.el), tam:s.k, zoom:s.z,
+      texto:txt ? paraMarcas(s.el) : null, fs:s.fs || 1, sombra:txt ? null : (s.sh || 0)};
+  }
+  // texto da frase em formato simples: *palavras* = destaque, quebra de linha = <br>
+  var DEST = 'em,b,strong,i,.tinta';
+  function paraMarcas(el){
+    var out = '';
+    (function anda(n){ arr(n.childNodes).forEach(function(c){
+      if (c.nodeType === 3) out += c.nodeValue.replace(/\s+/g, ' ');
+      else if (c.nodeType === 1){ if (c.tagName === 'BR') out += '\n'; else if (c.matches(DEST) && c.closest('.traco') === null) out += '*' + c.textContent.replace(/\s+/g, ' ') + '*'; else if (!c.matches('svg,.traco')) anda(c); }
+    }); })(el);
+    return out.replace(/^ +| +$/gm, '');
+  }
+  function deMarcas(el, txt){
+    var molde = el.querySelector(DEST), extras = arr(el.querySelectorAll('svg.traco'));
+    if (!el.__html0) el.__html0 = el.innerHTML;
+    el.textContent = '';
+    txt.split('\n').forEach(function(linha, i){
+      if (i) el.appendChild(document.createElement('br'));
+      linha.split('*').forEach(function(p, j){
+        if (!p) return;
+        if (j % 2){ var d = molde ? molde.cloneNode(false) : document.createElement('em'); d.textContent = p; el.appendChild(d); }
+        else el.appendChild(document.createTextNode(p));
+      });
+    });
+    extras.forEach(function(x){ el.appendChild(x); });
   }
   function avisa(){ try { parent.__mxSel && parent.__mxSel(window, info()); } catch(e){} }
   function seleciona(el){ MX.sel = el ? estado(el) : null; desenha(); avisa(); }
@@ -399,12 +440,17 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   window.__mx = function(acao, v){
     var s = MX.sel;
     if (acao === 'solta'){ MX.sel = null; desenha(); return; }
+    if (acao === 'info') return info();
     if (acao === 'mostra'){ MX.reg.forEach(function(r){ r.rm = false; aplicaMx(r); }); desenha(); return null; }
-    if (acao === 'todas'){ MX.reg.forEach(function(r){ r.dx = r.dy = r.px = r.py = 0; r.k = r.z = 1; r.zi = null; r.rm = false; aplicaMx(r); if (r.img && r.img !== r.el){ r.img.style.scale = r.io.scale; r.img.style.translate = r.io.translate; } r.el.style.scale = ''; }); MX.reg = []; MX.sel = null; desenha(); return; }
+    if (acao === 'todas'){ MX.reg.forEach(function(r){ r.dx = r.dy = r.px = r.py = 0; r.k = r.z = r.fs = 1; r.sh = 0; r.zi = null; r.rm = false; if (r.el.__html0 != null) r.el.innerHTML = r.el.__html0; aplicaMx(r); if (r.img && r.img !== r.el){ r.img.style.scale = r.io.scale; r.img.style.translate = r.io.translate; } r.el.style.scale = ''; }); MX.reg = []; MX.sel = null; desenha(); return; }
     if (!s) return null;
     if (acao === 'tam') s.k = v;
+    else if (acao === 'fs') s.fs = v;
+    else if (acao === 'sombra') s.sh = v;
+    else if (acao === 'texto'){ deMarcas(s.el, v); aplicaMx(s); desenha(); return null; }
+    else if (acao === 'texto0'){ if (s.el.__html0 != null){ s.el.innerHTML = s.el.__html0; } s.fs = 1; aplicaMx(s); desenha(); return info(); }
     else if (acao === 'zoom'){ s.z = v; if (v === 1){ s.px = s.py = 0; } }
-    else if (acao === 'volta'){ s.dx = s.dy = s.px = s.py = 0; s.k = s.z = 1; s.zi = null; }
+    else if (acao === 'volta'){ s.dx = s.dy = s.px = s.py = 0; s.k = s.z = s.fs = 1; s.sh = 0; s.zi = null; }
     else if (acao === 'frente') s.zi = 49;
     else if (acao === 'tras') s.zi = 1;
     else if (acao === 'remove'){ s.rm = true; aplicaMx(s); MX.sel = null; desenha(); avisa(); return null; }
@@ -587,6 +633,9 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     $('cx-tam').value = Math.round(inf.tam * 100); $('cx-tam-rot').textContent = Math.round(inf.tam * 100) + '%';
     $('cx-zoom').value = Math.round(inf.zoom * 100); $('cx-zoom-rot').textContent = Math.round(inf.zoom * 100) + '%';
     $('cx-zoom').disabled = !inf.foto && inf.nome !== 'Foto';
+    $('sel-txt').hidden = inf.texto == null; $('sel-sombra').hidden = inf.sombra == null;
+    if (inf.texto != null){ $('cx-fs').value = Math.round(inf.fs * 100); $('cx-fs-rot').textContent = Math.round(inf.fs * 100) + '%'; if (document.activeElement !== $('cx-texto')) $('cx-texto').value = inf.texto; }
+    if (inf.sombra != null){ $('cx-sombra').value = inf.sombra; $('cx-sombra-rot').textContent = inf.sombra; }
     const bF = document.querySelector('#arrasto [data-v=foto]'); bF.disabled = !inf.foto;
     if (!inf.foto && cfg.arrasto === 'foto') { cfg.arrasto = 'caixa'; mudou(false); }
     document.querySelectorAll('#arrasto button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.arrasto));
@@ -687,6 +736,10 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   $('arrasto').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; cfg.arrasto = b.dataset.v; mudou(false); });
   $('cx-tam').addEventListener('input', e => { $('cx-tam-rot').textContent = e.target.value + '%'; mx('tam', e.target.value / 100); });
   $('cx-zoom').addEventListener('input', e => { $('cx-zoom-rot').textContent = e.target.value + '%'; mx('zoom', e.target.value / 100); });
+  $('cx-fs').addEventListener('input', e => { $('cx-fs-rot').textContent = e.target.value + '%'; mx('fs', e.target.value / 100); });
+  $('cx-sombra').addEventListener('input', e => { $('cx-sombra-rot').textContent = e.target.value; mx('sombra', +e.target.value); });
+  let tTx; $('cx-texto').addEventListener('input', e => { clearTimeout(tTx); const v = e.target.value; tTx = setTimeout(() => mx('texto', v), 120); });
+  $('cx-texto0').addEventListener('click', () => { mx('texto0'); const i = selWin && selWin.__mx && selWin.__mx('info'); });
   $('cx-fora').addEventListener('click', () => mx('fora'));
   $('cx-volta').addEventListener('click', () => mx('volta'));
   $('cx-frente').addEventListener('click', () => mx('frente')); $('cx-tras').addEventListener('click', () => mx('tras'));
