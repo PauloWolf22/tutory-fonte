@@ -50,6 +50,8 @@ input[type=range]{width:100%;accent-color:var(--tinta)}
 .amostra em{color:var(--tinta)}
 .seg.pesos button{font-size:12px;padding:6px 2px}
 #cta button{font-size:12px;padding:6px 2px}
+.btn.remover{border-color:#7A3B47;color:#FFB4BF}
+.btn.remover:hover{border-color:#FF8A9B}
 .seg button:disabled{opacity:.35}
 [hidden]{display:none!important}
 
@@ -132,9 +134,9 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
   </section>
 
   <section class="grupo" aria-labelledby="g-mx">
-    <h2 id="g-mx">Fotos e caixas</h2>
-    <label class="troca"><input type="checkbox" id="mexer"> Mexer em fotos e caixas</label>
-    <p class="nota" id="mx-dica">Ligue e clique numa foto, caixa ou texto do criativo. Arraste para mover; o quadrado no canto aumenta ou diminui.</p>
+    <h2 id="g-mx">Fotos, caixas e remover</h2>
+    <label class="troca"><input type="checkbox" id="mexer"> Mexer e remover itens</label>
+    <p class="nota" id="mx-dica">Ligue e clique em qualquer item da peça: foto, caixa, texto, etiqueta, logo ou botão. Arraste para mover; o quadrado no canto aumenta ou diminui; “Remover este item” (ou a tecla Delete) tira da peça.</p>
     <div id="sel" class="grupo" hidden>
       <div class="rot"><span>Selecionado</span><b id="sel-nome"></b></div>
       <div class="seg" style="--n:2" id="arrasto" role="group" aria-label="O que o arraste move">
@@ -146,8 +148,28 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
       <input type="range" id="cx-zoom" min="100" max="300" step="1" value="100">
       <div class="linha"><button class="btn" id="cx-frente">Trazer para frente</button><button class="btn" id="cx-tras">Mandar para trás</button></div>
       <div class="linha"><button class="btn" id="cx-fora">Pegar a caixa de fora</button><button class="btn" id="cx-volta">Voltar esta</button></div>
+      <button class="btn remover" id="cx-remover">Remover este item</button>
     </div>
-    <button class="btn" id="cx-todas">Voltar todas as fotos e caixas</button>
+    <div class="linha"><button class="btn" id="cx-voltar-rm">Mostrar removidos</button><button class="btn" id="cx-todas">Voltar tudo</button></div>
+  </section>
+
+  <section class="grupo" aria-labelledby="g-bg">
+    <h2 id="g-bg">Imagem de fundo</h2>
+    <p class="nota" id="bg-nota">Vale para a peça que está na tela.</p>
+    <div id="bg-ctrl" class="grupo">
+      <div class="rot"><label for="bg-z">Zoom</label><b id="bg-z-rot">100%</b></div>
+      <input type="range" id="bg-z" data-k="z" min="100" max="250" step="1" value="100">
+      <div class="rot"><label for="bg-x">Posição horizontal</label><b id="bg-x-rot">0</b></div>
+      <input type="range" id="bg-x" data-k="x" min="-40" max="40" step="1" value="0">
+      <div class="rot"><label for="bg-y">Posição vertical</label><b id="bg-y-rot">0</b></div>
+      <input type="range" id="bg-y" data-k="y" min="-40" max="40" step="1" value="0">
+      <div class="rot"><label for="bg-b">Brilho</label><b id="bg-b-rot">100%</b></div>
+      <input type="range" id="bg-b" data-k="b" min="30" max="140" step="1" value="100">
+      <div class="rot"><label for="bg-d">Desfoque</label><b id="bg-d-rot">0</b></div>
+      <input type="range" id="bg-d" data-k="d" min="0" max="20" step="1" value="0">
+      <label class="troca"><input type="checkbox" id="bg-pb"> Preto e branco</label>
+      <button class="btn" id="bg-volta">Voltar o fundo ao original</button>
+    </div>
   </section>
 
   <section class="grupo" aria-labelledby="g-txt">
@@ -276,7 +298,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   }
   /* ---------- fotos e caixas: selecionar, mover, aumentar e dar zoom na foto ---------- */
   var MX = {on:false, modo:'caixa', sel:null, reg:[], arr:null};
-  var PROPS = ['width', 'height', 'maxWidth', 'maxHeight', 'minWidth', 'minHeight', 'flex', 'translate', 'display', 'zIndex', 'position'];
+  var PROPS = ['width', 'height', 'maxWidth', 'maxHeight', 'minWidth', 'minHeight', 'flex', 'translate', 'display', 'zIndex', 'position', 'visibility'];
   function ehCaixa(el){
     if (el.closest('.aj-clone,.aj-veu')) return false;
     if (/^(IMG|SVG|svg|VIDEO|CANVAS|PICTURE)$/.test(el.tagName) || el.matches(TXT)) return true;
@@ -314,6 +336,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     if (s.k !== 1){ if (s.inl) e.style.display = 'inline-block'; e.style.width = s.w0 * s.k + 'px'; e.style.height = s.h0 * s.k + 'px'; e.style.maxWidth = e.style.maxHeight = 'none'; e.style.minWidth = e.style.minHeight = '0'; e.style.flex = 'none'; }
     if (s.dx || s.dy) e.style.translate = s.dx + 'px ' + s.dy + 'px';
     if (s.zi != null){ if (getComputedStyle(e).position === 'static') e.style.position = 'relative'; e.style.zIndex = s.zi; }
+    if (s.rm) e.style.visibility = 'hidden';
     if (s.img && s.img !== e){ s.img.style.scale = s.z !== 1 ? s.z : s.io.scale; s.img.style.translate = (s.px || s.py) ? s.px + 'px ' + s.py + 'px' : s.io.translate; }
     else if (s.img){ e.style.scale = s.z !== 1 ? s.z : s.io.scale; }
   }
@@ -358,16 +381,19 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   }, true);
   document.addEventListener('pointerup', function(){ if (MX.arr){ MX.arr = null; avisa(); } }, true);
   document.addEventListener('click', function(e){ if (MX.on){ e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('keydown', function(e){ if (MX.on && MX.sel && (e.key === 'Delete' || e.key === 'Backspace')){ e.preventDefault(); window.__mx('remove'); } });
   window.__mx = function(acao, v){
     var s = MX.sel;
     if (acao === 'solta'){ MX.sel = null; desenha(); return; }
-    if (acao === 'todas'){ MX.reg.forEach(function(r){ r.dx = r.dy = r.px = r.py = 0; r.k = r.z = 1; r.zi = null; aplicaMx(r); if (r.img && r.img !== r.el){ r.img.style.scale = r.io.scale; r.img.style.translate = r.io.translate; } r.el.style.scale = ''; }); MX.reg = []; MX.sel = null; desenha(); return; }
+    if (acao === 'mostra'){ MX.reg.forEach(function(r){ r.rm = false; aplicaMx(r); }); desenha(); return null; }
+    if (acao === 'todas'){ MX.reg.forEach(function(r){ r.dx = r.dy = r.px = r.py = 0; r.k = r.z = 1; r.zi = null; r.rm = false; aplicaMx(r); if (r.img && r.img !== r.el){ r.img.style.scale = r.io.scale; r.img.style.translate = r.io.translate; } r.el.style.scale = ''; }); MX.reg = []; MX.sel = null; desenha(); return; }
     if (!s) return null;
     if (acao === 'tam') s.k = v;
     else if (acao === 'zoom'){ s.z = v; if (v === 1){ s.px = s.py = 0; } }
     else if (acao === 'volta'){ s.dx = s.dy = s.px = s.py = 0; s.k = s.z = 1; s.zi = null; }
     else if (acao === 'frente') s.zi = 49;
     else if (acao === 'tras') s.zi = 1;
+    else if (acao === 'remove'){ s.rm = true; aplicaMx(s); MX.sel = null; desenha(); avisa(); return null; }
     else if (acao === 'fora'){ var c = s.el.parentElement && candidato(s.el.parentElement); if (c) seleciona(c); return info(); }
     aplicaMx(s); desenha(); return info();
   };
@@ -380,6 +406,30 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
       var ff = new FontFace('Tutory', f.buf.slice(0), {weight:String(f.w), style:f.st, sizeAdjust:f.adj});
       return ff.load().then(function(x){ document.fonts.add(x); FACES.push(x); });
     })).catch(function(){});
+  }
+  // imagem de fundo: a maior imagem (ou fundo em CSS) que cobre a maior parte da peça
+  function achaFundo(R){
+    var rb = R.getBoundingClientRect(), A = rb.width * rb.height, melhor = null, ma = 0;
+    arr(R.querySelectorAll('*')).forEach(function(el){
+      if (el.closest('.aj-clone,.aj-veu,.aj-sel,.aj-hover,.aj-alca')) return;
+      var cs = getComputedStyle(el), temImg = el.tagName === 'IMG' || el.tagName === 'VIDEO' || (cs.backgroundImage !== 'none' && /url\(/.test(cs.backgroundImage));
+      if (!temImg || el.classList.contains('logo')) return;
+      var r = el.getBoundingClientRect(), a = Math.max(0, Math.min(r.right, rb.right) - Math.max(r.left, rb.left)) * Math.max(0, Math.min(r.bottom, rb.bottom) - Math.max(r.top, rb.top));
+      if (a > ma){ ma = a; melhor = el; }
+    });
+    return melhor && ma >= A * .55 ? melhor : null;
+  }
+  function fundo(R, bg){
+    var el = achaFundo(R); window.__temFundo = !!el; if (!el || !bg) return;
+    var cx = el.tagName === 'IMG' || el.tagName === 'VIDEO' ? el : null, alvo = cx || el;
+    guarda(alvo);
+    var cs = getComputedStyle(alvo), f0 = cs.filter === 'none' ? '' : cs.filter, rb = R.getBoundingClientRect();
+    var z = (bg.z || 100) / 100, x = (bg.x || 0) / 100 * rb.width, y = (bg.y || 0) / 100 * rb.height;
+    if (z !== 1) alvo.style.scale = z;
+    if (x || y) alvo.style.translate = x + 'px ' + y + 'px';
+    var f = []; if ((bg.b || 100) !== 100) f.push('brightness(' + bg.b / 100 + ')'); if (bg.d) f.push('blur(' + bg.d + 'px)'); if (bg.pb) f.push('grayscale(1)');
+    if (f.length) alvo.style.filter = (f0 + ' ' + f.join(' ')).trim();
+    if ((z !== 1 || x || y || bg.d) && alvo.parentElement){ var p = alvo.parentElement; if (getComputedStyle(p).overflow === 'visible' && p !== R){ guarda(p); p.style.overflow = 'hidden'; } }
   }
   // CTA: leva o botão para um dos 9 pontos da peça, com margem
   function cta(R, pos){
@@ -424,6 +474,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
       if (R && cfg.layout && cfg.layout !== 'original') res = R.id === 'pan' ? 'painel' : sobre(R, cfg.layout);
       m12();
       if (R && R.id !== 'pan') cta(R, cfg.cta);
+      if (R) fundo(R, cfg.bg);
       desenha();
       return res;
     });
@@ -451,13 +502,14 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   const NOMES = {200:'Extra Light', 300:'Light', 400:'Regular', 500:'Medium', 700:'Bold'};
   const P_DE = {200:.34, 300:.72, 400:1, 500:1.16, 700:1.36};
 
-  const PADRAO = {base:300, dest:700, ital:'nao', tam:82, al:'original', layout:'original', cta:'original', editar:false, mexer:false, arrasto:'caixa'};
+  const PADRAO = {base:300, dest:700, ital:'nao', tam:82, al:'original', layout:'original', cta:'original', editar:false, mexer:false, arrasto:'caixa', bgs:{}};
   let cfg = Object.assign({}, PADRAO, ler());
   cfg.editar = false; cfg.mexer = false;
   // combinação pelo link: ?base=300&dest=700&ital=nao&tam=82&al=centro&layout=base&cta=bc
   { const q = new URLSearchParams(location.search);
     ['base', 'dest', 'tam'].forEach(k => { if (q.get(k)) cfg[k] = +q.get(k) || PADRAO[k]; });
-    ['ital', 'al', 'layout', 'cta'].forEach(k => { if (q.get(k)) cfg[k] = q.get(k); }); }
+    ['ital', 'al', 'layout', 'cta'].forEach(k => { if (q.get(k)) cfg[k] = q.get(k); });
+    if (q.get('bg')){ const [z, x, y, b, d, pb] = q.get('bg').split(',').map(Number), h = parseInt(location.hash.slice(1), 10) || 1, m = MODELOS[h - 1]; if (m){ cfg.bgs = Object.assign({}, cfg.bgs); cfg.bgs[m.n] = {z:z || 100, x:x || 0, y:y || 0, b:b || 100, d:d || 0, pb:!!pb}; } } }
   let css = '', faces = [], versao = 0, atual = 0;
   const modelosCache = {}, slides = [], ttfCache = {};
 
@@ -500,7 +552,9 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     s = s.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script>' + JS_INJ + '<\/script></body>');
     return s;
   }
-  function cfgCriativo(){ return {css, faces, al:cfg.al, layout:cfg.layout, cta:cfg.cta, editar:cfg.editar, mexer:cfg.mexer, arrasto:cfg.arrasto}; }
+  const BG0 = {z:100, x:0, y:0, b:100, d:0, pb:false};
+  const bgAtual = () => Object.assign({}, BG0, (cfg.bgs || {})[MODELOS[atual].n]);
+  function cfgCriativo(){ return {css, faces, bg:bgAtual(), al:cfg.al, layout:cfg.layout, cta:cfg.cta, editar:cfg.editar, mexer:cfg.mexer, arrasto:cfg.arrasto}; }
 
   /* ---------- fotos e caixas: o criativo avisa o que foi selecionado ---------- */
   let selWin = null;
@@ -555,6 +609,8 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
       else if (rs.some(r => r === 'sem-foto')) av = 'Algumas páginas não têm foto separada e ficaram como estavam.';
     }
     $('aviso').textContent = av;
+    const tem = s.frames.some(f => { try { return f.fr.contentWindow.__temFundo; } catch(e){ return false; } });
+    $('bg-ctrl').hidden = !tem; $('bg-nota').textContent = tem ? 'Vale só para a peça que está na tela.' : 'Esta peça não tem imagem de fundo. Para as fotos em caixa, use “Mexer e remover itens”.';
   }
   function encaixar(){
     const s = slides[atual]; if (!s) return; const m = s.m, n = m.p.length, cols = m.cols || n, linhas = Math.ceil(n / cols);
@@ -567,7 +623,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     soltar();
     atual = (i + MODELOS.length) % MODELOS.length;
     const m = MODELOS[atual];
-    $('kick').textContent = 'Modelo ' + m.n + ' · ' + m.f; $('titulo').textContent = m.t; $('aviso').textContent = '';
+    $('kick').textContent = 'Modelo ' + m.n + ' · ' + m.f; $('titulo').textContent = m.t; $('aviso').textContent = ''; sincBg();
     slides.forEach(s => s && s.el.classList.remove('on'));
     const s = slides[atual] || montarSlide(atual); s.el.classList.add('on'); encaixar();
     if (!s.frames[0].fr.srcdoc) encher(s); else aplicarSlide(s);
@@ -590,7 +646,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     document.querySelectorAll('#cta button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.cta));
     $('cta-orig').setAttribute('aria-pressed', cfg.cta === 'original'); $('cta-orig').classList.toggle('cheio', cfg.cta === 'original');
     $('tam').value = cfg.tam; $('tam-rot').textContent = cfg.tam + '%'; $('editar').checked = cfg.editar;
-    $('mexer').checked = cfg.mexer;
+    $('mexer').checked = cfg.mexer; if (typeof sincBg === 'function') sincBg();
     document.querySelectorAll('#arrasto button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.arrasto));
   }
   $('base').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.base = +b.dataset.v; mudou(true); });
@@ -607,6 +663,18 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   $('cx-volta').addEventListener('click', () => mx('volta'));
   $('cx-frente').addEventListener('click', () => mx('frente')); $('cx-tras').addEventListener('click', () => mx('tras'));
   $('cx-todas').addEventListener('click', () => { slides.forEach(s => s && s.frames.forEach(f => { try { f.fr.contentWindow.__mx('todas'); } catch(e){} })); selWin = null; mostrarSel(null); });
+  $('cx-remover').addEventListener('click', () => mx('remove'));
+  $('cx-voltar-rm').addEventListener('click', () => { slides.forEach(s => s && s.frames.forEach(f => { try { f.fr.contentWindow.__mx('mostra'); } catch(e){} })); });
+  // imagem de fundo (guardada por peça)
+  function sincBg(){
+    const b = bgAtual();
+    ['z', 'x', 'y', 'b', 'd'].forEach(k => { $('bg-' + k).value = b[k]; $('bg-' + k + '-rot').textContent = b[k] + (k === 'z' || k === 'b' ? '%' : k === 'd' ? ' px' : ''); });
+    $('bg-pb').checked = !!b.pb;
+  }
+  function mudaBg(k, v){ const n = MODELOS[atual].n; cfg.bgs = cfg.bgs || {}; cfg.bgs[n] = Object.assign(bgAtual(), {[k]:v}); sincBg(); mudou(false); }
+  let tBg; ['z', 'x', 'y', 'b', 'd'].forEach(k => $('bg-' + k).addEventListener('input', e => { const v = +e.target.value; $('bg-' + k + '-rot').textContent = v + (k === 'z' || k === 'b' ? '%' : k === 'd' ? ' px' : ''); clearTimeout(tBg); tBg = setTimeout(() => mudaBg(k, v), 90); }));
+  $('bg-pb').addEventListener('change', e => mudaBg('pb', e.target.checked));
+  $('bg-volta').addEventListener('click', () => { if (cfg.bgs) delete cfg.bgs[MODELOS[atual].n]; sincBg(); mudou(false); });
   $('al').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.al = b.dataset.v; mudou(false); });
   $('lay').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.layout = b.dataset.v; mudou(false); });
   $('editar').addEventListener('change', e => { cfg.editar = e.target.checked; if (cfg.editar) { cfg.mexer = false; soltar(); } mudou(false); });
@@ -622,7 +690,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   $('nums').innerHTML = MODELOS.map((m, i) => `<button class="num" data-i="${i}" aria-label="Modelo ${m.n}: ${esc(m.t)}">${m.n}</button>`).join(' ');
   $('nums').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) mostrar(+b.dataset.i); });
   $('link').addEventListener('click', async () => {
-    const u = new URL(location.href); u.search = new URLSearchParams({base:cfg.base, dest:cfg.dest, ital:cfg.ital, tam:cfg.tam, al:cfg.al, layout:cfg.layout, cta:cfg.cta}).toString(); u.hash = String(atual + 1);
+    const u = new URL(location.href), bb = bgAtual(), pr = {base:cfg.base, dest:cfg.dest, ital:cfg.ital, tam:cfg.tam, al:cfg.al, layout:cfg.layout, cta:cfg.cta}; if (JSON.stringify(bb) !== JSON.stringify(BG0)) pr.bg = [bb.z, bb.x, bb.y, bb.b, bb.d, bb.pb ? 1 : 0].join(','); u.search = new URLSearchParams(pr).toString(); u.hash = String(atual + 1);
     try { await navigator.clipboard.writeText(u.href); $('link-nota').textContent = 'Link copiado.'; } catch(e){ $('link-nota').textContent = u.href; }
   });
   sincronizar();
