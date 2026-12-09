@@ -86,6 +86,12 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     <button class="ico" id="esconder" title="Esconder painel" aria-label="Esconder painel">⟨</button>
   </header>
 
+  <section class="grupo" aria-labelledby="g-peca">
+    <h2 id="g-peca">Peça na tela</h2>
+    <p class="nota" id="peca-nota">Cada criativo guarda os próprios ajustes: o que você muda aqui vale só para a peça que está na tela.</p>
+    <div class="linha"><button class="btn" id="peca-todas">Usar estes ajustes em todas</button><button class="btn" id="peca-zerar">Voltar esta ao padrão</button></div>
+  </section>
+
   <section class="grupo" aria-labelledby="g-ft">
     <h2 id="g-ft">Fonte Tutory</h2>
     <div class="amostra" id="amostra" aria-hidden="true">Ensinar é <em>humano.</em></div>
@@ -179,6 +185,13 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     <p class="nota">As edições valem enquanto a página estiver aberta.</p>
   </section>
 
+
+  <section class="grupo" aria-labelledby="g-baixar">
+    <h2 id="g-baixar">Baixar</h2>
+    <button class="btn cheio" id="baixar-uma">Baixar esta peça (PNG)</button>
+    <button class="btn" id="baixar-todas">Baixar as 6 peças (PNG)</button>
+    <p class="nota" id="baixar-nota" aria-live="polite">PNG no tamanho real da peça (ex.: 1080×1350), do jeito que está na tela, com os ajustes de cada uma.</p>
+  </section>
 
   <section class="grupo">
     <div class="linha"><button class="btn" id="tela">Tela cheia</button><button class="btn" id="zerar">Restaurar tudo</button></div>
@@ -502,13 +515,18 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   const NOMES = {200:'Extra Light', 300:'Light', 400:'Regular', 500:'Medium', 700:'Bold'};
   const P_DE = {200:.34, 300:.72, 400:1, 500:1.16, 700:1.36};
 
-  const PADRAO = {base:300, dest:700, ital:'nao', tam:82, al:'original', layout:'original', cta:'original', editar:false, mexer:false, arrasto:'caixa', bgs:{}};
+  const PADRAO = {base:300, dest:700, ital:'nao', tam:82, al:'original', layout:'original', cta:'original', editar:false, mexer:false, arrasto:'caixa', bgs:{}, pecas:{}};
+  // cada criativo guarda os próprios ajustes (fonte, tamanho, CTA, alinhamento, título e imagem)
+  const POR = ['base', 'dest', 'ital', 'tam', 'al', 'layout', 'cta'];
+  const pega = o => Object.fromEntries(POR.map(k => [k, o[k]]));
   let cfg = Object.assign({}, PADRAO, ler());
-  cfg.editar = false; cfg.mexer = false;
-  // combinação pelo link: ?base=300&dest=700&ital=nao&tam=82&al=centro&layout=base&cta=bc
-  { const q = new URLSearchParams(location.search);
-    ['base', 'dest', 'tam'].forEach(k => { if (q.get(k)) cfg[k] = +q.get(k) || PADRAO[k]; });
-    ['ital', 'al', 'layout', 'cta'].forEach(k => { if (q.get(k)) cfg[k] = q.get(k); });
+  cfg.editar = false; cfg.mexer = false; cfg.pecas = cfg.pecas || {};
+  // combinação pelo link (vale para a peça do #número): ?base=300&dest=700&ital=nao&tam=82&al=centro&layout=base&cta=bc
+  { const q = new URLSearchParams(location.search), hm = MODELOS[(parseInt(location.hash.slice(1), 10) || 1) - 1] || MODELOS[0];
+    const p = Object.assign(pega(PADRAO), cfg.pecas[hm.n]); let veio = false;
+    ['base', 'dest', 'tam'].forEach(k => { if (q.get(k)) { p[k] = +q.get(k) || PADRAO[k]; veio = true; } });
+    ['ital', 'al', 'layout', 'cta'].forEach(k => { if (q.get(k)) { p[k] = q.get(k); veio = true; } });
+    if (veio) cfg.pecas[hm.n] = p;
     if (q.get('bg')){ const [z, x, y, b, d, pb] = q.get('bg').split(',').map(Number), h = parseInt(location.hash.slice(1), 10) || 1, m = MODELOS[h - 1]; if (m){ cfg.bgs = Object.assign({}, cfg.bgs); cfg.bgs[m.n] = {z:z || 100, x:x || 0, y:y || 0, b:b || 100, d:d || 0, pb:!!pb}; } } }
   let css = '', faces = [], versao = 0, atual = 0;
   const modelosCache = {}, slides = [], ttfCache = {};
@@ -623,19 +641,28 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     soltar();
     atual = (i + MODELOS.length) % MODELOS.length;
     const m = MODELOS[atual];
-    $('kick').textContent = 'Modelo ' + m.n + ' · ' + m.f; $('titulo').textContent = m.t; $('aviso').textContent = ''; sincBg();
+    carregaPeca(); sincronizar();
+    $('kick').textContent = 'Modelo ' + m.n + ' · ' + m.f; $('titulo').textContent = m.t; $('aviso').textContent = '';
+    $('peca-nota').textContent = 'Ajustes do Modelo ' + m.n + ' (' + m.t + '). Cada criativo guarda os seus: o que você muda aqui não mexe nos outros.';
     slides.forEach(s => s && s.el.classList.remove('on'));
     const s = slides[atual] || montarSlide(atual); s.el.classList.add('on'); encaixar();
-    if (!s.frames[0].fr.srcdoc) encher(s); else aplicarSlide(s);
     document.querySelectorAll('#nums .num').forEach((b, j) => b.setAttribute('aria-current', j === atual));
-    // já prepara o próximo em segundo plano
-    const prox = (atual + 1) % MODELOS.length; if (!slides[prox]) { const sp = montarSlide(prox); encher(sp); }
+    // fonte e ajustes desta peça; depois já prepara a próxima em segundo plano
+    fila = fila.then(async () => {
+      await preparar(); versao++;
+      if (slides[atual] !== s) return;
+      if (!s.frames[0].fr.srcdoc) await encher(s); else await aplicarSlide(s);
+      const prox = (atual + 1) % MODELOS.length; if (!slides[prox]) { const sp = montarSlide(prox); encher(sp); }
+    });
+    return fila;
   }
+  function carregaPeca(){ Object.assign(cfg, pega(PADRAO), cfg.pecas[MODELOS[atual].n] || {}); }
+  function guardaPeca(){ cfg.pecas[MODELOS[atual].n] = pega(cfg); }
 
   /* ---------- aplicar mudanças ---------- */
   let fila = Promise.resolve();
   function mudou(refonte){
-    salvar(); sincronizar();
+    guardaPeca(); salvar(); sincronizar();
     fila = fila.then(async () => { if (refonte) await preparar(); versao++; const s = slides[atual]; if (s) aplicarSlide(s); });
   }
   function sincronizar(){
@@ -680,7 +707,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   $('editar').addEventListener('change', e => { cfg.editar = e.target.checked; if (cfg.editar) { cfg.mexer = false; soltar(); } mudou(false); });
   function recarregarTudo(){ slides.forEach(s => s && s.el.remove()); slides.length = 0; mostrar(atual); }
   $('desfazer-txt').addEventListener('click', recarregarTudo);
-  $('zerar').addEventListener('click', () => { cfg = Object.assign({}, PADRAO); soltar(); salvar(); sincronizar(); fila = fila.then(async () => { await preparar(); versao++; recarregarTudo(); }); });
+  $('zerar').addEventListener('click', () => { cfg = Object.assign({}, PADRAO, {bgs:{}, pecas:{}}); carregaPeca(); soltar(); salvar(); sincronizar(); fila = fila.then(async () => { await preparar(); versao++; recarregarTudo(); }); });
   $('esconder').addEventListener('click', () => { document.body.classList.add('sem-painel'); setTimeout(encaixar, 30); });
   $('mostrar').addEventListener('click', () => { document.body.classList.remove('sem-painel'); setTimeout(encaixar, 30); });
   $('tela').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); });
@@ -694,7 +721,82 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     try { await navigator.clipboard.writeText(u.href); $('link-nota').textContent = 'Link copiado.'; } catch(e){ $('link-nota').textContent = u.href; }
   });
   sincronizar();
-  fila = fila.then(async () => { await preparar(); versao++; const h = parseInt(location.hash.slice(1), 10); mostrar(h >= 1 && h <= MODELOS.length ? h - 1 : 0); });
+  { const h = parseInt(location.hash.slice(1), 10); mostrar(h >= 1 && h <= MODELOS.length ? h - 1 : 0); }
+
+  /* ---------- peça na tela: copiar para todas / voltar ao padrão ---------- */
+  $('peca-todas').addEventListener('click', () => { const p = pega(cfg); MODELOS.forEach(m => cfg.pecas[m.n] = Object.assign({}, p)); salvar(); versao++; $('peca-nota').textContent = 'Os 6 criativos agora usam estes ajustes (fonte, tamanho, CTA, alinhamento e título). Fundo e itens movidos continuam de cada um.'; });
+  $('peca-zerar').addEventListener('click', () => { delete cfg.pecas[MODELOS[atual].n]; carregaPeca(); mudou(true); });
+
+  /* ---------- baixar em PNG: a peça vira uma imagem do tamanho real ---------- */
+  const dadosCache = {};
+  const b64 = buf => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  function paraDados(url){
+    return dadosCache[url] || (dadosCache[url] = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => new Promise(ok => { const l = new FileReader(); l.onload = () => ok(l.result); l.readAsDataURL(b); })));
+  }
+  async function embutirUrls(txt, base){
+    const us = [...new Set([...txt.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)].map(x => x[2]).filter(u => !/^(data:|#)/.test(u)))];
+    for (const u of us){ try { const d = await paraDados(new URL(u, base).href); txt = txt.split(u).join(d); } catch(e){} }
+    return txt;
+  }
+  async function cssDe(regras, base){
+    let out = '';
+    for (const r of regras){
+      if (r instanceof CSSImportRule){ try { out += await embutirUrls(await (await fetch(new URL(r.href, base).href)).text(), new URL(r.href, base).href) + '\n'; } catch(e){} }
+      else out += r.cssText + '\n';
+    }
+    return embutirUrls(out, base);
+  }
+  async function cssDoDoc(doc){
+    let out = '';
+    for (const sh of doc.styleSheets){
+      const base = sh.href || doc.baseURI;
+      try { out += await cssDe([...sh.cssRules], base); }
+      catch(e){ if (sh.href) { try { out += await embutirUrls(await (await fetch(sh.href)).text(), sh.href) + '\n'; } catch(e2){} } }
+    }
+    return out;
+  }
+  async function pngDaPeca(f, m){
+    const doc = f.fr.contentDocument; await doc.fonts.ready;
+    const imgsO = [...doc.querySelectorAll('img')], copia = doc.documentElement.cloneNode(true), imgsC = [...copia.querySelectorAll('img')];
+    await Promise.all(imgsC.map(async (im, i) => { const o = imgsO[i]; try { im.src = await paraDados(o.currentSrc || o.src); im.removeAttribute('srcset'); im.removeAttribute('loading'); } catch(e){} }));
+    for (const el of copia.querySelectorAll('[style*="url("]')) el.setAttribute('style', await embutirUrls(el.getAttribute('style'), doc.baseURI));
+    copia.querySelectorAll('script,link,style,base,noscript,.aj-sel,.aj-hover,.aj-alca').forEach(e => e.remove());
+    copia.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+    const corpo = copia.querySelector('body'); if (corpo) corpo.classList.remove('aj-mexer');
+    const fontes = faces.map(x => '@font-face{font-family:"Tutory";src:url(data:font/ttf;base64,' + b64(x.buf) + ') format("truetype");font-weight:' + x.w + ';font-style:' + x.st + ';size-adjust:' + x.adj + '}').join('\n');
+    const st = doc.createElement('style'); st.textContent = fontes + '\n' + await cssDoDoc(doc) + '\n*{caret-color:transparent!important}';
+    copia.querySelector('head').appendChild(st);
+    copia.setAttribute('style', (copia.getAttribute('style') || '') + ';width:' + m.w + 'px;height:' + m.h + 'px;overflow:hidden');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + m.w + '" height="' + m.h + '"><foreignObject x="0" y="0" width="100%" height="100%">' + new XMLSerializer().serializeToString(copia) + '</foreignObject></svg>';
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode(); await new Promise(r => setTimeout(r, 250));
+    const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, m.w, m.h);
+    return new Promise((ok, erro) => c.toBlob(b => b ? ok(b) : erro(new Error('png')), 'image/png'));
+  }
+  function salvarArquivo(blob, nome){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  async function pecaPronta(i){
+    await mostrar(i); const s = slides[i];
+    for (let t = 0; t < 150 && !s.frames.every(f => f.pronto); t++) await new Promise(r => setTimeout(r, 100));
+    await fila; await aplicarSlide(s, true); await new Promise(r => setTimeout(r, 400));
+    return s;
+  }
+  async function baixar(lista){
+    const bts = [$('baixar-uma'), $('baixar-todas')], volta = atual; bts.forEach(b => b.disabled = true); soltar();
+    try {
+      for (const i of lista){
+        const m = MODELOS[i]; $('baixar-nota').textContent = 'Gerando o Modelo ' + m.n + '…';
+        const s = lista.length > 1 ? await pecaPronta(i) : slides[i];
+        for (const f of s.frames) salvarArquivo(await pngDaPeca(f, m), 'Fonte-Tutory_' + m.html.replace(/\.html$/, '.png'));
+      }
+      $('baixar-nota').textContent = lista.length > 1 ? 'Pronto: 6 PNGs baixados. Se o navegador perguntar, permita baixar vários arquivos.' : 'Pronto: PNG baixado.';
+    } catch(e){ $('baixar-nota').textContent = 'Não consegui gerar o PNG (' + e.message + ').'; }
+    if (lista.length > 1) await mostrar(volta);
+    bts.forEach(b => b.disabled = false);
+  }
+  window.__pngDaPeca = i => pngDaPeca(slides[i].frames[0], MODELOS[i]);
+  $('baixar-uma').addEventListener('click', () => baixar([atual]));
+  $('baixar-todas').addEventListener('click', () => baixar(MODELOS.map((m, i) => i)));
 }
 </script>
 </body></html>
