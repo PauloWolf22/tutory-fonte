@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>M1 · Retrato com caneta · Feed claro</title>
+<link rel="stylesheet" href="../assets/marca.css">
+<style>
+body{width:1080px;height:1350px}
+.peca{width:1080px;height:1350px}
+.marca{position:relative;display:inline-block;margin-left:.14em}
+.marca svg{position:absolute;left:-7%;top:-6%;width:114%;height:120%;overflow:visible}
+</style></head><body>
+<div class="peca">
+  <img class="logo" src="../assets/01_PRETA.png" style="left:64px;top:58px;height:40px" alt="Tutory">
+  <div class="folio" style="position:absolute;right:64px;top:70px">Nosso time migra pra você</div>
+
+  <!-- foto mais alta e a pessoa centralizada, sem cortar a cabeça -->
+  <div class="foto" style="left:64px;top:132px;width:952px;height:640px;border-radius:22px">
+    <img src="../assets/fotos/cadu.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;filter:blur(30px) brightness(.9);transform:scale(1.15)" alt="">
+    <img src="../assets/fotos/cadu.jpg" style="position:absolute;width:74%;height:auto;left:10.5%;top:-48%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)" alt="">
+  </div>
+  <div class="nome" style="position:absolute;left:96px;top:740px;z-index:6"><i></i>Cadu <span>· Time Tutory</span></div>
+
+  <h1 class="display" style="position:absolute;left:64px;top:830px;width:960px;font-size:77px">
+    Ainda não fez sua <span class="marca"><em class="tinta">migração</em><svg viewBox="0 0 400 140" preserveAspectRatio="none" class="traco" style="position:absolute"><path d="M330 22C250 4 90 8 30 40C-10 62 20 118 140 128C260 138 392 110 388 66C385 34 300 14 210 18" stroke-width="5"/></svg></span><br><span id="l2">para a Tutory Hub?</span>
+  </h1>
+  <!-- espaço reservado para um texto de apoio, sem brigar com o título -->
+  <p class="apoio" id="sut" style="position:absolute;left:64px;top:1046px;white-space:nowrap;font-size:36px;color:var(--carvao)">Nosso time te ajuda em cada etapa.</p>
+  <script>
+    // o sutiã termina exatamente embaixo do "?" da linha de cima
+    document.fonts.ready.then(function(){ var l=document.getElementById('l2'), s=document.getElementById('sut');
+      var alvo=l.getBoundingClientRect().right-64, w=s.getBoundingClientRect().width; s.style.fontSize=(36*alvo/w).toFixed(2)+'px'; });
+  </script>
+
+  <div style="position:absolute;left:64px;right:64px;bottom:64px;display:flex;align-items:center;justify-content:space-between">
+    <div class="cta">Clique no link da bio e cadastre-se</div>
+    <div class="folio">Feed</div>
+  </div>
+</div>
+</body></html>

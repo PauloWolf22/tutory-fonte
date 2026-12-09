@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>M3 · Folha de contato · Feed claro</title>
+<link rel="stylesheet" href="../assets/marca.css">
+<style>
+body{width:1080px;height:1350px}
+.peca{width:1080px;height:1350px}
+.grade{position:absolute;left:64px;top:140px;width:952px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.q{position:relative}
+/* quadros padronizados: mesmo tamanho de rosto, rosto no mesmo ponto, cantos arredondados */
+.q .foto{position:relative;height:296px;border-radius:16px}
+.q .foto img{position:absolute;width:calc(var(--z)*100%);height:auto;left:calc(50% - var(--fx,.5)*var(--z)*100%);top:calc(11% - var(--ht)*var(--z)*177.8%);object-fit:fill}
+.q small{display:flex;justify-content:space-between;font:600 15px/1 var(--sans);letter-spacing:.16em;color:var(--pedra);margin-top:9px}
+.marca{position:relative;display:inline-block}
+.marca svg{position:absolute;left:-2%;bottom:-18%;width:104%;height:28%;overflow:visible}
+</style></head><body>
+<div class="peca">
+  <img class="logo" src="../assets/01_PRETA.png" style="left:64px;top:58px;height:40px" alt="Tutory">
+  <div class="folio" style="position:absolute;right:64px;top:70px">Folha 01 · Time Tutory</div>
+
+  <div class="grade">
+    <div class="q"><div class="foto"><img src="../assets/fotos/thauan.jpg" style="--z:1.31;--ht:.19" alt=""></div><small><span>01A</span><span>Thauan</span></small></div>
+    <div class="q"><div class="foto"><img src="../assets/fotos/marlon.jpg" style="--z:1.9;--ht:.35" alt=""></div><small><span>02A</span><span>Marlom</span></small>
+      <svg class="traco" viewBox="0 0 400 400" preserveAspectRatio="none" style="left:-22px;top:-22px;width:362px;height:346px"><path d="M300 30C200 0 40 20 22 160C8 280 120 360 230 340C350 318 392 210 370 120C352 50 290 22 190 34" stroke-width="5"/></svg></div>
+    <div class="q"><div class="foto"><img src="../assets/fotos/sara.jpg" style="--z:1.7;--ht:.26" alt=""></div><small><span>03A</span><span>Sara</span></small></div>
+    <div class="q"><div class="foto"><img src="../assets/fotos/brenda.jpg" style="--z:1.9;--ht:.395" alt=""></div><small><span>04A</span><span>Brenda</span></small></div>
+    <div class="q"><div class="foto"><img src="../assets/fotos/yan.jpg" style="--z:1.7;--ht:.29" alt=""></div><small><span>05A</span><span>Yan</span></small></div>
+    <div class="q"><div class="foto"><img src="../assets/fotos/juliana.jpg" style="--z:1.55;--ht:.265" alt=""></div><small><span>06A</span><span>Juliana</span></small></div>
+  </div>
+
+  <h1 class="display" style="position:absolute;left:64px;top:850px;width:960px;font-size:80px">Por trás da Hub,<br><span class="marca"><em class="tinta">tem gente.</em><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="traco" style="position:absolute"><path d="M6 26C120 14 260 10 420 16C500 19 560 24 594 18" stroke-width="6"/></svg></span></h1>
+  <p class="apoio" style="position:absolute;left:64px;top:1088px;white-space:nowrap;font-size:30px;color:var(--carvao)">Quem migra o seu material, quem atende o seu chamado,<br>quem pensa a próxima ferramenta.</p>
+  <div style="position:absolute;left:64px;right:64px;bottom:58px;display:flex;align-items:center;justify-content:space-between">
+    <div class="cta" style="padding:20px 34px;font-size:25px">Clique no link da bio e cadastre-se</div>
+    <div class="folio">Feed</div>
+  </div>
+</div>
+</body></html>

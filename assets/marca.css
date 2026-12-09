@@ -1,0 +1,72 @@
+/* Tutory · Novo brand "Ensinar é humano" — sistema base (proposta, nov/2026)
+   Principal (títulos e textos): Manrope · Destaque: Instrument Serif itálico · Logo oficial sem alteração */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap");
+
+:root{
+  /* v2 · paleta "Caderno": papel branco frio, noite azul e a tinta da caneta (pedido do Paulo: outra proposta além do bege) */
+  --papel:#F5F7FB;      /* fundo claro: folha de caderno */
+  --papel2:#E7ECF5;     /* papel sombra */
+  --grafite:#0B1222;    /* fundo escuro: noite azul, quase preto */
+  --carvao:#1C2333;     /* texto sobre papel */
+  --tinta:#0040C8;      /* Azul Tutory: tinta de caneta, não brilho */
+  --tinta-clara:#7AA2FF;/* a mesma tinta sobre a noite */
+  --areia:#DCE4F2;      /* pauta: a linha azul-clara do caderno */
+  --pedra:#6B7385;      /* lápis: legendas e rodapés */
+  --marca-texto:#FFE45C;/* acento opcional, uso raro: grifo de marca-texto */
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--papel);-webkit-font-smoothing:antialiased}
+
+/* peça */
+.peca{position:relative;overflow:hidden;font-family:var(--sans);color:var(--grafite);background:var(--papel)}
+.peca.escura{background:var(--grafite);color:var(--papel)}
+/* grão de filme: textura real, não gradiente liso */
+.peca::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.peca.escura::after{mix-blend-mode:screen;opacity:.09}
+
+/* foto real com tratamento único: pele natural, sombra levemente quente */
+.foto{position:absolute;overflow:hidden;background:#222}
+.foto img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92) contrast(1.04)}
+
+/* tipografia */
+.display{font-family:var(--sans);font-weight:300;letter-spacing:-.05em;line-height:1}
+.display em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;font-size:1.12em;line-height:.86}
+.display b{font-weight:600}
+.tinta{color:var(--tinta)}
+.escura .tinta{color:var(--tinta-clara)}
+.rotulo{font:600 22px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase}
+.apoio{font:400 30px/1.42 var(--sans)}
+.apoio b{font-weight:700}
+
+/* etiqueta de nome: gente de verdade, nome real */
+.nome{display:inline-flex;align-items:center;gap:14px;padding:14px 22px;border-radius:999px;background:var(--papel);color:var(--grafite);
+  font:600 22px/1 var(--sans);box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+.nome i{width:12px;height:12px;border-radius:50%;background:var(--tinta);display:block}
+.nome span{font-weight:400;color:var(--pedra)}
+
+/* CTA: pílula de contorno, sem brilho e sem seta */
+.cta{display:inline-flex;align-items:center;padding:24px 40px;border-radius:999px;border:2px solid currentColor;font:600 28px/1 var(--sans)}
+.cta.cheio{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+
+/* traço de professor: a assinatura nova (substitui a linha de luz) */
+.traco{position:absolute;overflow:visible;pointer-events:none;z-index:5}
+.traco path{fill:none;stroke:var(--tinta);stroke-linecap:round;stroke-linejoin:round}
+.escura .traco path{stroke:var(--tinta-clara)}
+
+/* metadados editoriais */
+.folio{font:500 20px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.62}
+.logo{position:absolute;height:44px;z-index:10}
+
+/* elementos de papel e caneta (v2) */
+.pautado{background-image:repeating-linear-gradient(180deg,transparent 0 47px,rgba(0,64,200,.13) 47px 48px)}
+.pautado.margem{box-shadow:inset 96px 0 0 -94px rgba(220,60,60,.35)}
+.quadriculado{background-image:linear-gradient(rgba(0,64,200,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,64,200,.08) 1px,transparent 1px);background-size:36px 36px}
+.fita{position:absolute;z-index:7;width:130px;height:36px;background:rgba(220,228,242,.82);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.polaroid{position:absolute;background:#fff;padding:14px 14px 56px;box-shadow:0 24px 50px -18px rgba(11,18,34,.55)}
+.polaroid .foto{position:relative}
+.polaroid span{position:absolute;left:18px;bottom:16px;font:600 20px/1 var(--sans);color:var(--carvao)}
+.grifo{background:linear-gradient(transparent 58%,var(--marca-texto) 58% 92%,transparent 92%);padding:0 .08em}
+.postit{position:absolute;background:#FFF3A6;padding:26px 28px;box-shadow:0 16px 30px -14px rgba(0,0,0,.4);font:500 26px/1.3 var(--sans);color:var(--carvao)}

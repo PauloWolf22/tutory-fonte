@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>M5 · Bastidor e tela real · Feed escuro</title>
+<link rel="stylesheet" href="../assets/marca.css">
+<style>
+body{width:1080px;height:1350px}
+.peca{width:1080px;height:1350px}
+/* véu: escurece em cima, à esquerda (coluna de texto) e embaixo (tela + CTA) */
+.veu{position:absolute;inset:0;z-index:2;background:
+  linear-gradient(90deg,rgba(11,18,34,.92) 0%,rgba(11,18,34,.55) 42%,rgba(11,18,34,0) 66%),
+  linear-gradient(180deg,rgba(11,18,34,.75) 0%,rgba(11,18,34,0) 18%,rgba(11,18,34,0) 52%,rgba(11,18,34,.96) 82%)}
+.tela{position:absolute;z-index:6;border-radius:16px;overflow:hidden;border:8px solid var(--papel);box-shadow:0 34px 70px -24px rgba(0,0,0,.8);
+  background:url(../assets/fotos/fc4_pagina.jpg) no-repeat;background-size:640px auto;background-position:-44px -246px}
+.marca{position:relative;display:inline-block}
+.marca svg{position:absolute;left:-2%;bottom:-14%;width:104%;height:26%;overflow:visible}
+</style></head><body>
+<div class="peca escura">
+  <!-- fundo: a própria foto ampliada e desfocada, para a foto principal entrar sem borda dura -->
+  <div class="foto" style="inset:0"><img src="../assets/fotos/leticia.jpg" style="object-position:50% 30%;filter:blur(38px) brightness(.5) saturate(.9);transform:scale(1.2)" alt=""></div>
+  <img src="../assets/fotos/leticia.jpg" alt="" style="position:absolute;left:var(--lx,225px);top:var(--ly,-70px);width:1125px;height:1500px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)">
+  <div class="veu"></div>
+  <img class="logo" src="../assets/06_BRANCO_03.png" style="left:64px;top:58px;height:40px" alt="Tutory">
+  <div class="folio" style="position:absolute;right:64px;top:70px;z-index:10">Bastidor · Flashcards</div>
+
+  <h1 class="display" style="position:absolute;left:64px;top:400px;width:560px;font-size:80px;z-index:10">Crie flashcards<br><span class="marca"><em class="tinta">na Hub</em><svg viewBox="0 0 600 40" preserveAspectRatio="none" class="traco"><path d="M6 26C120 14 260 10 420 16C500 19 560 24 594 18" stroke-width="6"/></svg></span></h1>
+  <p class="apoio" style="position:absolute;left:64px;top:618px;width:520px;font-size:30px;line-height:1.38;z-index:10;opacity:.94">E ajude seu aluno a fixar o conteúdo <b>sem sair da plataforma.</b></p>
+
+  <!-- tela real da Hub: reta, proporcional, logo acima do CTA -->
+  <div class="folio" style="position:absolute;left:64px;top:775px;z-index:10;font-size:15px">Tela real da Hub · Flashcards</div>
+  <div class="tela" style="left:64px;top:807px;width:560px;height:236px"></div>
+
+  <div style="position:absolute;left:64px;right:64px;top:1118px;display:flex;align-items:center;justify-content:space-between;z-index:10">
+    <div class="cta" style="padding:20px 34px;font-size:25px">Clique no link da bio e cadastre-se</div>
+    <div class="folio">Feed</div>
+  </div>
+</div>
+</body></html>
