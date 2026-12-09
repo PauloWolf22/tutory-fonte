@@ -92,6 +92,33 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     <div class="linha"><button class="btn" id="peca-todas">Usar estes ajustes em todas</button><button class="btn" id="peca-zerar">Voltar esta ao padrão</button></div>
   </section>
 
+  <section class="grupo" aria-labelledby="g-mx">
+    <h2 id="g-mx">Fotos, caixas e remover</h2>
+    <label class="troca"><input type="checkbox" id="mexer"> Mexer e remover itens</label>
+    <p class="nota" id="mx-dica">Ligue e clique em qualquer item da peça: foto, caixa, texto, etiqueta, logo ou botão. Arraste para mover; o quadrado no canto aumenta ou diminui; “Remover este item” (ou a tecla Delete) tira da peça.</p>
+    <div id="sel" class="grupo" hidden>
+      <div class="rot"><span>Selecionado</span><b id="sel-nome"></b></div>
+      <div class="seg" style="--n:2" id="arrasto" role="group" aria-label="O que o arraste move">
+        <button type="button" data-v="caixa">Arrastar move a caixa</button><button type="button" data-v="foto">Arrastar move a foto dentro</button>
+      </div>
+      <div class="rot"><label for="cx-tam">Tamanho da caixa</label><b id="cx-tam-rot">100%</b></div>
+      <input type="range" id="cx-tam" min="40" max="250" step="1" value="100">
+      <div class="rot"><label for="cx-zoom">Zoom da foto dentro da caixa</label><b id="cx-zoom-rot">100%</b></div>
+      <input type="range" id="cx-zoom" min="100" max="300" step="1" value="100">
+      <div class="linha"><button class="btn" id="cx-frente">Trazer para frente</button><button class="btn" id="cx-tras">Mandar para trás</button></div>
+      <div class="linha"><button class="btn" id="cx-fora">Pegar a caixa de fora</button><button class="btn" id="cx-volta">Voltar esta</button></div>
+      <button class="btn remover" id="cx-remover">Remover este item</button>
+    </div>
+    <div class="linha"><button class="btn" id="cx-voltar-rm">Mostrar removidos</button><button class="btn" id="cx-todas">Voltar tudo</button></div>
+  </section>
+
+  <section class="grupo" aria-labelledby="g-txt">
+    <h2 id="g-txt">Textos</h2>
+    <label class="troca"><input type="checkbox" id="editar"> Editar textos clicando no criativo</label>
+    <button class="btn" id="desfazer-txt">Voltar aos textos originais</button>
+    <p class="nota">As edições valem enquanto a página estiver aberta.</p>
+  </section>
+
   <section class="grupo" aria-labelledby="g-ft">
     <h2 id="g-ft">Fonte Tutory</h2>
     <div class="amostra" id="amostra" aria-hidden="true">Ensinar é <em>humano.</em></div>
@@ -139,26 +166,6 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     <p class="nota">Nas opções sobre a foto, o subtítulo vai para logo abaixo da imagem.</p>
   </section>
 
-  <section class="grupo" aria-labelledby="g-mx">
-    <h2 id="g-mx">Fotos, caixas e remover</h2>
-    <label class="troca"><input type="checkbox" id="mexer"> Mexer e remover itens</label>
-    <p class="nota" id="mx-dica">Ligue e clique em qualquer item da peça: foto, caixa, texto, etiqueta, logo ou botão. Arraste para mover; o quadrado no canto aumenta ou diminui; “Remover este item” (ou a tecla Delete) tira da peça.</p>
-    <div id="sel" class="grupo" hidden>
-      <div class="rot"><span>Selecionado</span><b id="sel-nome"></b></div>
-      <div class="seg" style="--n:2" id="arrasto" role="group" aria-label="O que o arraste move">
-        <button type="button" data-v="caixa">Arrastar move a caixa</button><button type="button" data-v="foto">Arrastar move a foto dentro</button>
-      </div>
-      <div class="rot"><label for="cx-tam">Tamanho da caixa</label><b id="cx-tam-rot">100%</b></div>
-      <input type="range" id="cx-tam" min="40" max="250" step="1" value="100">
-      <div class="rot"><label for="cx-zoom">Zoom da foto dentro da caixa</label><b id="cx-zoom-rot">100%</b></div>
-      <input type="range" id="cx-zoom" min="100" max="300" step="1" value="100">
-      <div class="linha"><button class="btn" id="cx-frente">Trazer para frente</button><button class="btn" id="cx-tras">Mandar para trás</button></div>
-      <div class="linha"><button class="btn" id="cx-fora">Pegar a caixa de fora</button><button class="btn" id="cx-volta">Voltar esta</button></div>
-      <button class="btn remover" id="cx-remover">Remover este item</button>
-    </div>
-    <div class="linha"><button class="btn" id="cx-voltar-rm">Mostrar removidos</button><button class="btn" id="cx-todas">Voltar tudo</button></div>
-  </section>
-
   <section class="grupo" aria-labelledby="g-bg">
     <h2 id="g-bg">Imagem de fundo</h2>
     <p class="nota" id="bg-nota">Vale para a peça que está na tela.</p>
@@ -178,12 +185,6 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     </div>
   </section>
 
-  <section class="grupo" aria-labelledby="g-txt">
-    <h2 id="g-txt">Textos</h2>
-    <label class="troca"><input type="checkbox" id="editar"> Editar textos clicando no criativo</label>
-    <button class="btn" id="desfazer-txt">Voltar aos textos originais</button>
-    <p class="nota">As edições valem enquanto a página estiver aberta.</p>
-  </section>
 
 
   <section class="grupo" aria-labelledby="g-baixar">
