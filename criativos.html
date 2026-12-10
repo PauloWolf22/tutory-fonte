@@ -38,6 +38,14 @@ select{appearance:auto}
 .seg button:disabled{opacity:.35;cursor:default}
 .seg.alto button{min-height:54px;line-height:1.2}
 input[type=range]{width:100%;accent-color:var(--tinta)}
+#f-busca{width:100%;box-sizing:border-box;background:var(--campo);color:inherit;border:1px solid var(--linha);border-radius:10px;min-height:44px;padding:0 12px;font:inherit;font-size:14px}
+#f-lista{height:264px;overflow-y:auto;border:1px solid var(--linha);border-radius:10px;background:var(--campo)}
+#f-lista button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:4px 12px;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left;font-size:13px;content-visibility:auto;contain-intrinsic-size:auto 40px}
+#f-lista button[hidden]{display:none}
+#f-lista button:hover{background:rgba(122,162,255,.1)}
+#f-lista button[aria-pressed=true]{background:var(--azul);color:#fff}
+#f-lista i{font-style:normal;font-size:18px;line-height:1.1;white-space:nowrap;max-width:45%;overflow:hidden;opacity:.85}
+.f-grupo{margin:0;padding:12px 12px 6px;font-size:12px;color:var(--sub)}
 #cx-texto{width:100%;box-sizing:border-box;background:var(--campo);color:inherit;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.4;resize:vertical}
 .rot{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
 .rot b{color:var(--ink);font-weight:600}
@@ -133,8 +141,16 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
   </section>
 
   <section class="grupo" aria-labelledby="g-ft">
-    <h2 id="g-ft">Fonte Tutory</h2>
+    <h2 id="g-ft">Fonte da peça</h2>
     <div class="amostra" id="amostra" aria-hidden="true">Ensinar é <em>humano.</em></div>
+    <div class="seg" style="--n:3" id="f-alvo" role="group" aria-label="Onde trocar a fonte">
+      <button type="button" data-v="tudo">Tudo</button><button type="button" data-v="base">Só o texto</button><button type="button" data-v="dest">Só o destaque</button>
+    </div>
+    <input type="search" id="f-busca" placeholder="Buscar fonte…" aria-label="Buscar fonte" autocomplete="off">
+    <div id="f-lista" role="group" aria-label="Fontes"></div>
+    <p class="nota" id="f-vazio" hidden>Nenhuma fonte com esse nome.</p>
+    <p class="nota erro" id="f-acento" aria-live="polite" hidden></p>
+    <p class="nota" id="f-info" aria-live="polite">Procurando as fontes deste computador…</p>
     <div class="rot"><span>Texto base</span><b id="base-rot"></b></div>
     <div class="seg" style="--n:3" id="base" role="group" aria-label="Peso do texto base">
       <button type="button" data-v="200">Extra Light</button><button type="button" data-v="300">Light</button><button type="button" data-v="400">Regular</button>
@@ -148,7 +164,7 @@ body.sem-painel .abrir{display:inline-flex;align-items:center}
     </div>
     <div class="rot"><label for="tam">Tamanho da fonte</label><b id="tam-rot">100%</b></div>
     <input type="range" id="tam" min="60" max="120" step="1" value="82">
-    <p class="nota" id="f-nota">Texto base em Light e destaque (palavras em itálico, negrito, cor e o botão) em Bold. A Tutory é larga: o tamanho começa em 82% para caber nos mesmos espaços.</p>
+    <p class="nota" id="f-nota">O destaque são as palavras em cor, negrito ou itálico e o botão. Em 82% as outras fontes ficam no tamanho original da peça; a Tutory entra reduzida porque é mais larga.</p>
   </section>
 
   <section class="grupo" aria-labelledby="g-cta">
@@ -463,8 +479,8 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     var k = faces.map(function(f){ return f.k; }).join('|'); if (k === CHAVE_F) return Promise.resolve();
     FACES.forEach(function(f){ document.fonts.delete(f); }); FACES = []; CHAVE_F = k;
     return Promise.all(faces.map(function(f){
-      var ff = new FontFace('Tutory', f.buf.slice(0), {weight:String(f.w), style:f.st, sizeAdjust:f.adj});
-      return ff.load().then(function(x){ document.fonts.add(x); FACES.push(x); });
+      var ff = new FontFace(f.fam, f.buf ? f.buf.slice(0) : f.src, {weight:String(f.w), style:f.st, sizeAdjust:f.adj});
+      return ff.load().then(function(x){ document.fonts.add(x); FACES.push(x); }).catch(function(){});
     })).catch(function(){});
   }
   // imagem de fundo: a maior imagem (ou fundo em CSS) que cobre a maior parte da peça
@@ -542,7 +558,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
 })();
 </script>
 
-<script src="glifos.js"></script><script src="ttf.js"></script>
+<script src="glifos.js"></script><script src="ttf.js"></script><script src="fontes-instaladas.js"></script>
 <script>
 {
   /* ====== Seis criativos de página única, iguais aos do deck ====== */
@@ -562,9 +578,9 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   const NOMES = {200:'Extra Light', 300:'Light', 400:'Regular', 500:'Medium', 700:'Bold'};
   const P_DE = {200:.34, 300:.72, 400:1, 500:1.16, 700:1.36};
 
-  const PADRAO = {base:300, dest:700, ital:'nao', tam:82, al:'original', layout:'original', cta:'original', editar:false, mexer:false, arrasto:'caixa', bgs:{}, pecas:{}};
+  const PADRAO = {fb:'Tutory', fd:'Tutory', base:300, dest:700, ital:'nao', tam:82, al:'original', layout:'original', cta:'original', editar:false, mexer:false, arrasto:'caixa', bgs:{}, pecas:{}};
   // cada criativo guarda os próprios ajustes (fonte, tamanho, CTA, alinhamento, título e imagem)
-  const POR = ['base', 'dest', 'ital', 'tam', 'al', 'layout', 'cta'];
+  const POR = ['fb', 'fd', 'base', 'dest', 'ital', 'tam', 'al', 'layout', 'cta'];
   const pega = o => Object.fromEntries(POR.map(k => [k, o[k]]));
   let cfg = Object.assign({}, PADRAO, ler());
   cfg.editar = false; cfg.mexer = false; cfg.pecas = cfg.pecas || {};
@@ -572,6 +588,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   { const q = new URLSearchParams(location.search), hm = MODELOS[(parseInt(location.hash.slice(1), 10) || 1) - 1] || MODELOS[0];
     const p = Object.assign(pega(PADRAO), cfg.pecas[hm.n]); let veio = false;
     ['base', 'dest', 'tam'].forEach(k => { if (q.get(k)) { p[k] = +q.get(k) || PADRAO[k]; veio = true; } });
+    ['fb', 'fd'].forEach(k => { const v = q.get(k); if (v && (v === 'Tutory' || Object.hasOwn(window.FONTES_INSTALADAS || {}, v))) { p[k] = v; veio = true; } });
     ['ital', 'al', 'layout', 'cta'].forEach(k => { if (q.get(k)) { p[k] = q.get(k); veio = true; } });
     if (veio) cfg.pecas[hm.n] = p;
     if (q.get('bg')){ const [z, x, y, b, d, pb] = q.get('bg').split(',').map(Number), h = parseInt(location.hash.slice(1), 10) || 1, m = MODELOS[h - 1]; if (m){ cfg.bgs = Object.assign({}, cfg.bgs); cfg.bgs[m.n] = {z:z || 100, x:x || 0, y:y || 0, b:b || 100, d:d || 0, pb:!!pb}; } } }
@@ -583,24 +600,91 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
 
   /* ---------- fonte: gera os .ttf da prova (texto base e destaque, reto e itálico) ---------- */
   function arquivo(w, it){ const k = w + (it ? 'i' : ''); return ttfCache[k] || (ttfCache[k] = FonteTutory.ttf(P_DE[w], it, NOMES[w], w)); }
+  /* ---------- fontes do computador: usadas pelo nome (local), nenhum arquivo é publicado ---------- */
+  const CAT = window.FONTES_INSTALADAS || {}, TUT = 'Tutory';
+  const ROT = {100:'Thin', 200:'Extra Light', 300:'Light', 350:'Semi Light', 380:'Book', 400:'Regular', 500:'Medium', 550:'Medium', 600:'Semi Bold', 700:'Bold', 800:'Extra Bold', 850:'Heavy', 900:'Black', 950:'Extra Black'};
+  let disp = {}, sondou = false;                       // só o que está instalado em quem abriu a página
+  const faceF = document.createElement('style'); document.head.append(faceF);
+  const fonteSrc = x => [...new Set([x[2], x[3]].filter(Boolean))].map(n => 'local("' + n.replace(/["\\]/g, '') + '")').join(',');
+  async function sondar(){
+    const achou = {};
+    await Promise.all(Object.entries(CAT).map(async ([n, c]) => {
+      const ok = (await Promise.all(c.f.map(async x => { try { await new FontFace('sonda', fonteSrc(x)).load(); return x; } catch(e){ return null; } }))).filter(Boolean);
+      if (ok.length) achou[n] = {g:c.g, f:ok};
+    }));
+    disp = achou; sondou = true;
+  }
+  const estilos = fam => ((sondou ? disp[fam] : CAT[fam]) || {f:[]}).f;
+  function pesosDe(fam, dest){
+    if (fam === TUT) return dest ? [400, 500, 700] : [200, 300, 400];
+    const f = estilos(fam), retos = f.filter(x => !x[1]); return [...new Set((retos.length ? retos : f).map(x => x[0]))].sort((a, b) => a - b);
+  }
+  const perto = (lista, w) => lista.length ? lista.reduce((m, x) => Math.abs(x - w) < Math.abs(m - w) ? x : m) : w;
+  const pesoBase = () => perto(pesosDe(cfg.fb, false), cfg.base), pesoDest = () => perto(pesosDe(cfg.fd, true), cfg.dest);
+  const nomePeso = w => ROT[w] || String(w);
+  // a Tutory é larga e entra reduzida; nas outras, 82% equivale ao tamanho original da peça
+  function umaFace(alias, fam, w, it){
+    const adj = fam === TUT ? cfg.tam + '%' : (cfg.tam / 82 * 100).toFixed(1) + '%', st = it ? 'italic' : 'normal', k = alias + fam + w + st + adj;
+    if (fam === TUT) return {fam:alias, w, st, adj, k, buf:arquivo(w, it)};
+    const do_w = estilos(fam).filter(x => x[0] === w), x = do_w.find(y => !!y[1] === it) || (it ? null : do_w[0]);
+    return x ? {fam:alias, w, st, adj, k, src:fonteSrc(x)} : null;
+  }
+  // lista com busca
+  let alvoF = 'tudo';
+  const semAc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function montarLista(){
+    const nomes = Object.keys(disp).sort((a, b) => a.localeCompare(b, 'pt')), grupo = g => nomes.filter(n => disp[n].g === g);
+    faceF.textContent = nomes.map((n, i) => { const fs = disp[n].f, x = fs.slice().sort((a, b) => (a[1] - b[1]) || Math.abs(a[0] - 400) - Math.abs(b[0] - 400))[0]; return '@font-face{font-family:"am' + i + '";src:' + fonteSrc(x) + '}'; }).join('\n');
+    const linha = (n, est) => '<button type="button" data-f="' + esc(n) + '"><span>' + esc(n === TUT ? 'Fonte Tutory' : n) + '</span><i style="' + est + '">Ensinar</i></button>';
+    const bloco = (t, l) => l.length ? '<p class="f-grupo">' + t + ' (' + l.length + ')</p>' + l.map(n => linha(n, "font-family:'am" + nomes.indexOf(n) + "',Manrope")).join('') : '';
+    $('f-lista').innerHTML = linha(TUT, 'font-family:TutoryLista,Manrope') + bloco('Suas fontes', grupo(1)) + bloco('Do Windows e do Office', grupo(2));
+    new FontFace('TutoryLista', arquivo(400, false).slice(0)).load().then(f => document.fonts.add(f)).catch(() => {});
+    $('f-info').textContent = nomes.length ? nomes.length + ' famílias encontradas neste computador.' : 'Nenhuma das fontes do catálogo está instalada neste computador.';
+    filtrarLista();
+  }
+  function filtrarLista(){
+    const q = semAc($('f-busca').value.trim()); let n = 0;
+    $('f-lista').querySelectorAll('button').forEach(b => { b.hidden = !!q && !semAc(b.textContent.replace(/Ensinar$/, '')).includes(q); if (!b.hidden) n++; });
+    $('f-lista').querySelectorAll('.f-grupo').forEach(p => p.hidden = !!q); $('f-vazio').hidden = n > 0;
+  }
+  function sincFontes(){
+    const usa = alvoF === 'base' ? [cfg.fb] : alvoF === 'dest' ? [cfg.fd] : [cfg.fb, cfg.fd];
+    $('f-lista').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', usa.includes(b.dataset.f)));
+    document.querySelectorAll('#f-alvo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === alvoF));
+    [['base', cfg.fb, false, pesoBase()], ['dest', cfg.fd, true, pesoDest()]].forEach(([id, fam, d, w]) => {
+      $(id).innerHTML = pesosDe(fam, d).map(p => '<button type="button" data-v="' + p + '" aria-pressed="' + (p === w) + '">' + nomePeso(p) + '</button>').join('');
+      $(id + '-rot').textContent = (fam === TUT ? 'Tutory' : fam) + ' ' + nomePeso(w);
+    });
+  }
+  function ligarFontes(){
+    $('f-busca').addEventListener('input', filtrarLista);
+    $('f-alvo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; alvoF = b.dataset.v; sincFontes(); });
+    $('f-lista').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
+      if (alvoF !== 'dest') cfg.fb = f; if (alvoF !== 'base') cfg.fd = f; mudou(true); });
+  }
   const amostraCss = document.createElement('style'); document.head.append(amostraCss);
   const amostraFaces = [];
   async function preparar(){
-    const adj = cfg.tam + '%', lista = [];
-    [[cfg.base, false], [cfg.base, true], [cfg.dest, false], [cfg.dest, true]].forEach(([w, it]) => { if (!lista.some(x => x.w === w && x.st === (it ? 'italic' : 'normal'))) lista.push({w, st:it ? 'italic' : 'normal', buf:arquivo(w, it), adj, k:w + (it ? 'i' : '') + '@' + adj}); });
+    const bW = pesoBase(), dW = pesoDest(), lista = [umaFace('Tutory', cfg.fb, bW, false), umaFace('Tutory', cfg.fb, bW, true), umaFace('TutoryD', cfg.fd, dW, false), umaFace('TutoryD', cfg.fd, dW, true)].filter(Boolean);
     faces = lista;
     // texto base em todos os textos; destaque nas palavras em itálico/negrito/cor e no botão
     css = ':root{--sans:"Tutory","Manrope",system-ui,sans-serif;--serif:"Tutory","Manrope",sans-serif}\n'
-      + '.peca,.peca *,#pan,#pan *{font-family:"Tutory","Manrope",system-ui,sans-serif!important;font-weight:' + cfg.base + '!important}\n'
-      + ':is(.peca,#pan) :is(em,b,strong,.tinta,.cta,.cta *,.nome){font-weight:' + cfg.dest + '!important}\n'
+      + '.peca,.peca *,#pan,#pan *{font-family:"Tutory","Manrope",system-ui,sans-serif!important;font-weight:' + bW + '!important}\n'
+      + ':is(.peca,#pan) :is(em,b,strong,.tinta,.cta,.cta *,.nome){font-family:"TutoryD","Manrope",system-ui,sans-serif!important;font-weight:' + dW + '!important}\n'
       + ':is(.peca,#pan) em{font-style:' + (cfg.ital === 'sim' ? 'italic' : 'normal') + '!important;font-size:1em!important;letter-spacing:-.02em!important;line-height:inherit!important}\n'
       + ':is(.peca,#pan) .display{letter-spacing:-.01em!important}';
     // amostra no painel
     for (const f of amostraFaces) document.fonts.delete(f); amostraFaces.length = 0;
-    for (const f of lista){ try { const ff = await new FontFace('TutoryAmostra', f.buf.slice(0), {weight:String(f.w), style:f.st}).load(); document.fonts.add(ff); amostraFaces.push(ff); } catch(e){} }
-    const am = $('amostra'); am.style.cssText = 'font-family:TutoryAmostra,Manrope,sans-serif;font-weight:' + cfg.base + ';letter-spacing:-.02em';
-    am.querySelector('em').style.cssText = 'font-weight:' + cfg.dest + ';font-style:' + (cfg.ital === 'sim' ? 'italic' : 'normal');
-    $('fonte-atual').innerHTML = 'Fonte Tutory · prova v3<br><b>Texto ' + NOMES[cfg.base] + ' · Destaque ' + NOMES[cfg.dest] + (cfg.ital === 'sim' ? ' Itálico' : '') + '</b>';
+    for (const f of lista){ try { const ff = await new FontFace(f.fam === 'TutoryD' ? 'AmostraD' : 'AmostraB', f.buf ? f.buf.slice(0) : f.src, {weight:String(f.w), style:f.st}).load(); document.fonts.add(ff); amostraFaces.push(ff); } catch(e){} }
+    const am = $('amostra'); am.style.cssText = 'font-family:AmostraB,Manrope,sans-serif;font-weight:' + bW + ';letter-spacing:-.02em';
+    am.querySelector('em').style.cssText = 'font-family:AmostraD,Manrope,sans-serif;font-weight:' + dW + ';font-style:' + (cfg.ital === 'sim' ? 'italic' : 'normal');
+    // letras do português que a fonte não tem (caem na Manrope)
+    const cv = preparar.cv || (preparar.cv = document.createElement('canvas').getContext('2d'));
+    const semLetra = (al, w) => [...'ãõáéíóúâêôç'].filter(c => { const m = r => { cv.font = w + ' 100px ' + al + ',' + r; return cv.measureText(c).width; }; return m('monospace') !== m('"Arial Black"'); });
+    const buracos = [[cfg.fb, 'AmostraB', bW], [cfg.fd, 'AmostraD', dW]].filter(([f]) => f !== TUT && disp[f]).map(([f, al, w]) => [f, semLetra(al, w)]).filter(x => x[1].length);
+    $('f-acento').hidden = !buracos.length; $('f-acento').textContent = buracos.filter((x, i) => !i || x[0] !== buracos[0][0]).map(([f, l]) => f + ' não tem: ' + l.join(' ')).join('. ') + '. Essas letras aparecem na Manrope.';
+    const faltam = [...new Set([cfg.fb, cfg.fd])].filter(f => f !== TUT && sondou && !disp[f]), rotF = f => f === TUT ? 'Tutory' : f;
+    $('fonte-atual').innerHTML = (faltam.length ? esc(faltam.join(' e ')) + ' não está neste computador: mostrando Manrope' : cfg.fb === TUT && cfg.fd === TUT ? 'Fonte Tutory · prova v3' : 'Fontes da peça') + '<br><b>Texto ' + esc(rotF(cfg.fb)) + ' ' + nomePeso(bW) + ' · Destaque ' + esc(rotF(cfg.fd)) + ' ' + nomePeso(dW) + (cfg.ital === 'sim' ? ' Itálico' : '') + '</b>';
     return true;
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -710,13 +794,13 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   function guardaPeca(){ cfg.pecas[MODELOS[atual].n] = pega(cfg); }
 
   /* ---------- aplicar mudanças ---------- */
-  let fila = Promise.resolve();
+  let fila = sondar().then(() => { montarLista(); sincFontes(); }); ligarFontes();
   function mudou(refonte){
     guardaPeca(); salvar(); sincronizar();
     fila = fila.then(async () => { if (refonte) await preparar(); versao++; const s = slides[atual]; if (s) aplicarSlide(s); });
   }
   function sincronizar(){
-    [['base', 'base'], ['dest', 'dest']].forEach(([id, k]) => { document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === +cfg[k])); $(id + '-rot').textContent = NOMES[cfg[k]]; });
+    sincFontes();
     document.querySelectorAll('#ital button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.ital));
     document.querySelectorAll('#al button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.al));
     document.querySelectorAll('#lay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === cfg.layout));
@@ -771,7 +855,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
   $('nums').innerHTML = MODELOS.map((m, i) => `<button class="num" data-i="${i}" aria-label="Modelo ${m.n}: ${esc(m.t)}">${m.n}</button>`).join(' ');
   $('nums').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) mostrar(+b.dataset.i); });
   $('link').addEventListener('click', async () => {
-    const u = new URL(location.href), bb = bgAtual(), pr = {base:cfg.base, dest:cfg.dest, ital:cfg.ital, tam:cfg.tam, al:cfg.al, layout:cfg.layout, cta:cfg.cta}; if (JSON.stringify(bb) !== JSON.stringify(BG0)) pr.bg = [bb.z, bb.x, bb.y, bb.b, bb.d, bb.pb ? 1 : 0].join(','); u.search = new URLSearchParams(pr).toString(); u.hash = String(atual + 1);
+    const u = new URL(location.href), bb = bgAtual(), pr = {fb:cfg.fb, fd:cfg.fd, base:cfg.base, dest:cfg.dest, ital:cfg.ital, tam:cfg.tam, al:cfg.al, layout:cfg.layout, cta:cfg.cta}; if (JSON.stringify(bb) !== JSON.stringify(BG0)) pr.bg = [bb.z, bb.x, bb.y, bb.b, bb.d, bb.pb ? 1 : 0].join(','); u.search = new URLSearchParams(pr).toString(); u.hash = String(atual + 1);
     try { await navigator.clipboard.writeText(u.href); $('link-nota').textContent = 'Link copiado.'; } catch(e){ $('link-nota').textContent = u.href; }
   });
   sincronizar();
@@ -817,7 +901,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
     copia.querySelectorAll('script,link,style,base,noscript,.aj-sel,.aj-hover,.aj-alca').forEach(e => e.remove());
     copia.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
     const corpo = copia.querySelector('body'); if (corpo) corpo.classList.remove('aj-mexer');
-    const fontes = faces.map(x => '@font-face{font-family:"Tutory";src:url(data:font/ttf;base64,' + b64(x.buf) + ') format("truetype");font-weight:' + x.w + ';font-style:' + x.st + ';size-adjust:' + x.adj + '}').join('\n');
+    const fontes = faces.map(x => '@font-face{font-family:"' + x.fam + '";src:' + (x.buf ? 'url(data:font/ttf;base64,' + b64(x.buf) + ') format("truetype")' : x.src) + ';font-weight:' + x.w + ';font-style:' + x.st + ';size-adjust:' + x.adj + '}').join('\n');
     const st = doc.createElement('style'); st.textContent = fontes + '\n' + await cssDoDoc(doc) + '\n*{caret-color:transparent!important}';
     copia.querySelector('head').appendChild(st);
     copia.setAttribute('style', (copia.getAttribute('style') || '') + ';width:' + m.w + 'px;height:' + m.h + 'px;overflow:hidden');
@@ -841,7 +925,7 @@ body.aj-mexer,body.aj-mexer *{cursor:move!important}
       for (const i of lista){
         const m = MODELOS[i]; $('baixar-nota').textContent = 'Gerando o Modelo ' + m.n + '…';
         const s = lista.length > 1 ? await pecaPronta(i) : slides[i];
-        for (const f of s.frames) salvarArquivo(await pngDaPeca(f, m), 'Fonte-Tutory_' + m.html.replace(/\.html$/, '.png'));
+        for (const f of s.frames) salvarArquivo(await pngDaPeca(f, m), [...new Set([cfg.fb, cfg.fd])].map(f => 'Fonte-' + f.replace(/[^\w]+/g, '-')).join('_') + '_' + m.html.replace(/\.html$/, '.png'));
       }
       $('baixar-nota').textContent = lista.length > 1 ? 'Pronto: 6 PNGs baixados. Se o navegador perguntar, permita baixar vários arquivos.' : 'Pronto: PNG baixado.';
     } catch(e){ $('baixar-nota').textContent = 'Não consegui gerar o PNG (' + e.message + ').'; }
